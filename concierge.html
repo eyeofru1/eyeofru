@@ -67,10 +67,13 @@
       }
       
       toast.className = `transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border text-xs font-mono flex items-center gap-3 z-50 ${themeClass}`;
-      toast.innerHTML = `
-        <span class="${iconColor} text-lg leading-none">${icon}</span>
-        <span>${message}</span>
-      `;
+      const iconSpan = document.createElement('span');
+      iconSpan.className = `${iconColor} text-lg leading-none`;
+      iconSpan.textContent = icon;
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = String(message ?? '');
+      toast.appendChild(iconSpan);
+      toast.appendChild(msgSpan);
       
       container.appendChild(toast);
       requestAnimationFrame(() => {
@@ -817,7 +820,7 @@
         <div class="flex flex-wrap gap-2 w-full pt-1">
           ${attachedPhotos.map(photo => `
             <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-charcoal-850 border border-charcoal-700/80 text-slate-200 shadow-sm max-w-[200px]">
-              <img src="${photo.dataUrl}" alt="${escapeHtmlText(photo.name)}" class="w-6 h-6 object-cover rounded border border-charcoal-700 flex-shrink-0">
+              <img src="${sanitizeImageSrc(photo.dataUrl)}" alt="${escapeHtmlText(photo.name)}" class="w-6 h-6 object-cover rounded border border-charcoal-700 flex-shrink-0">
               <div class="flex flex-col min-w-0 pr-1">
                 <span class="text-[10px] text-slate-200 truncate leading-tight font-mono" title="${escapeHtmlText(photo.name)}">${escapeHtmlText(photo.name)}</span>
                 <span class="text-[8px] text-slate-500 leading-none">${photo.sizeFormatted}</span>
@@ -1093,7 +1096,7 @@ Applied Enhancements:
           <span class="w-1.5 h-1.5 bg-emerald-500/60 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
           <span class="w-1.5 h-1.5 bg-emerald-500/60 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
         </div>
-      `);
+      `, true);
 
       setTimeout(() => {
         const thinkingEl = document.getElementById(thinkingId);
@@ -1308,7 +1311,7 @@ Applied Enhancements:
       }, 700);
     }
 
-    function appendChatMessage(sender, text) {
+    function appendChatMessage(sender, text, allowInternalHtml = false) {
       const history = document.getElementById('chatHistory');
       const id = "msg-" + Date.now();
       const div = document.createElement('div');
@@ -1317,10 +1320,20 @@ Applied Enhancements:
         ? "p-3 rounded-xl bg-charcoal-800 text-white ml-8 text-right font-mono"
         : "p-3 rounded-xl bg-charcoal-900 border border-charcoal-800 text-slate-300 mr-8 leading-relaxed";
 
-      div.innerHTML = `
-        <span class="text-[10px] font-mono ${sender === "USER" ? "text-bronze-400" : "text-emerald-400"} block font-semibold mb-1">${sender}</span>
-        ${text}
-      `;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = `text-[10px] font-mono ${sender === "USER" ? "text-bronze-400" : "text-emerald-400"} block font-semibold mb-1`;
+      labelSpan.textContent = String(sender);
+      div.appendChild(labelSpan);
+
+      const contentEl = document.createElement('div');
+      if (allowInternalHtml === true) {
+        contentEl.innerHTML = text;
+      } else {
+        contentEl.className = 'whitespace-pre-wrap break-words';
+        contentEl.textContent = String(text ?? '');
+      }
+      div.appendChild(contentEl);
+
       history.appendChild(div);
       history.scrollTop = history.scrollHeight;
       return id;
@@ -1389,7 +1402,7 @@ Applied Enhancements:
                     ${activeProposal.photos.map(photo => `
                       <div class="rounded-xl overflow-hidden border border-emerald-500/40 bg-charcoal-950 p-1.5 flex flex-col gap-1.5 shadow-md">
                         <div class="w-full h-24 sm:h-32 bg-charcoal-900 rounded-lg overflow-hidden flex items-center justify-center">
-                          <img src="${photo.dataUrl}" alt="${escapeHtmlText(photo.name)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                          <img src="${sanitizeImageSrc(photo.dataUrl)}" alt="${escapeHtmlText(photo.name)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                         </div>
                         <div class="flex items-center justify-between text-[9px] text-slate-200 px-1 font-mono">
                           <span class="truncate font-semibold text-emerald-300" title="${escapeHtmlText(photo.name)}">${escapeHtmlText(photo.name)}</span>
@@ -1479,7 +1492,7 @@ Applied Enhancements:
                      ${p.photos.map(photo => `
                        <div class="group relative rounded overflow-hidden border border-emerald-500/30 bg-charcoal-900 p-1 flex flex-col gap-1">
                          <div class="w-full h-14 bg-charcoal-950 rounded overflow-hidden flex items-center justify-center">
-                           <img src="${photo.dataUrl}" alt="${escapeHtmlText(photo.name)}" class="w-full h-full object-cover">
+                           <img src="${sanitizeImageSrc(photo.dataUrl)}" alt="${escapeHtmlText(photo.name)}" class="w-full h-full object-cover">
                          </div>
                          <div class="flex items-center justify-between text-[8px] text-slate-300 px-0.5 truncate font-mono">
                            <span class="truncate" title="${escapeHtmlText(photo.name)}">${escapeHtmlText(photo.name)}</span>
@@ -1514,8 +1527,7 @@ Applied Enhancements:
       closeStagingModal();
     }
 
-    const MASTER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwu1fGsevglqSx7fdStlPsNWvqSu9JBpIqBliwlPnDxdEOCKBkfWRHgzj1e3WDXAaWn/exec";
-    const CLIENT_NAME = "Eye Of Ru Enterprises";
+    const CONCIERGE_API_URL = "/api/concierge-sync";
 
     function checkSensitiveChange(proposal) {
       if (!proposal) return false;
@@ -1545,7 +1557,54 @@ Applied Enhancements:
 
     function escapeHtmlText(str) {
       if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/`/g, '&#96;');
+    }
+
+    function sanitizeImageSrc(src) {
+      const val = String(src || '').trim();
+      if (/^data:image\/(jpeg|png|webp|avif|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+        return val;
+      }
+      if (/^\/assets\/[A-Za-z0-9._\-\/]+$/.test(val) && !val.includes('..')) {
+        return val;
+      }
+      return '/assets/eye-of-ru-sigil.png';
+    }
+
+    function sanitizePhoneHref(phone) {
+      const clean = String(phone || '').replace(/[^0-9+\-().\s]/g, '').trim();
+      return clean ? `tel:${encodeURIComponent(clean)}` : null;
+    }
+
+    function sanitizeEmailHref(email) {
+      const clean = String(email || '').trim();
+      return /^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]{2,}$/.test(clean)
+        ? `mailto:${encodeURIComponent(clean)}`
+        : null;
+    }
+
+    async function callConciergeApi(payload) {
+      const resp = await fetch(CONCIERGE_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (resp.status === 401 || resp.status === 403) {
+        const err = new Error('Authentication required. Refresh to sign in via Cloudflare Access.');
+        err.authError = true;
+        throw err;
+      }
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || !data) {
+        throw new Error((data && data.message) || `Sync request failed (${resp.status})`);
+      }
+      return data;
     }
 
     let currentQueueTab = 'staging';
@@ -2291,8 +2350,7 @@ Applied Enhancements:
       if (!tbody) return;
 
       try {
-        const resp = await fetch(`${MASTER_WEBHOOK_URL}?action=GET_STAGING_QUEUE&clientName=${encodeURIComponent(CLIENT_NAME)}`);
-        const data = await resp.json();
+        const data = await callConciergeApi({ action: 'GET_STAGING_QUEUE' });
 
         if (data && data.items && data.items.length > 0) {
           stagedItems = data.items;
@@ -2306,7 +2364,9 @@ Applied Enhancements:
       } catch (err) {
         console.warn("Queue sync error:", err);
         renderStagingQueue();
-        if (showFeedback) showToast("Staging ledger reachable. Local buffer active.", "info");
+        if (showFeedback || err.authError) {
+          showToast(err.authError ? err.message : "Unable to sync staging queue right now.", err.authError ? "warning" : "error");
+        }
       }
       updateQueueBadge();
     }
@@ -2353,44 +2413,27 @@ Applied Enhancements:
       const tbody = document.getElementById('liveInquiriesBody');
       if (!tbody) return;
 
-      // Ingest shared persistent inquiries buffer (instant synchronization with website contact form)
-      let localBuffer = [];
       try {
-        localBuffer = JSON.parse(localStorage.getItem('eyeofru_inquiries') || '[]');
-      } catch (e) {}
-
-      try {
-        const resp = await fetch(`${MASTER_WEBHOOK_URL}?action=GET_LEADS&clientName=${encodeURIComponent(CLIENT_NAME)}`);
-        const data = await resp.json();
-
+        const data = await callConciergeApi({ action: 'GET_LEADS' });
         const remoteItems = (data && (data.leads || data.items)) ? (data.leads || data.items) : [];
-        if (remoteItems.length > 0) {
-          // Merge remote items with local buffer avoiding duplicates
-          const merged = [...remoteItems];
-          localBuffer.forEach(loc => {
-            const exists = merged.some(m => (m.email && m.email === loc.email && Math.abs(new Date(m.timestamp) - new Date(loc.timestamp)) < 120000));
-            if (!exists) merged.push(loc);
-          });
-          liveLeads = merged;
-          renderLiveInquiries();
+
+        liveLeads = remoteItems;
+        renderLiveInquiries();
+        if (liveLeads.length > 0) {
           checkAndChimeForNewLeads();
-          if (showFeedback) showToast("Live inquiries synced with Google Sheet ledger.", "success");
-        } else if (localBuffer.length > 0) {
-          liveLeads = localBuffer;
-          renderLiveInquiries();
-          checkAndChimeForNewLeads();
-          if (showFeedback) showToast(`Loaded ${localBuffer.length} inbound inquiry(s) from active buffer.`, "success");
-        } else {
-          liveLeads = [];
-          renderLiveInquiries();
-          if (showFeedback) showToast("Inquiry ledger is up to date.", "info");
+        }
+        if (showFeedback) {
+          showToast(
+            liveLeads.length > 0 ? "Live inquiries synced with Google Sheet ledger." : "Inquiry ledger is up to date.",
+            liveLeads.length > 0 ? "success" : "info"
+          );
         }
       } catch (err) {
         console.warn("Inquiries sync error:", err);
-        liveLeads = localBuffer;
         renderLiveInquiries();
-        checkAndChimeForNewLeads();
-        if (showFeedback) showToast(localBuffer.length > 0 ? `Loaded ${localBuffer.length} inquiry(s) from active buffer.` : "Inquiries ledger reachable.", "info");
+        if (showFeedback || err.authError) {
+          showToast(err.authError ? err.message : "Unable to sync live inquiries right now.", err.authError ? "warning" : "error");
+        }
       }
       updateQueueBadge();
     }
@@ -2463,81 +2506,137 @@ Applied Enhancements:
 
       tbody.innerHTML = '';
       const items = liveLeads.slice().reverse();
+      const statusChoices = [
+        { value: 'New Lead', cls: 'bg-charcoal-900 text-amber-300' },
+        { value: 'Contacted', cls: 'bg-charcoal-900 text-sky-300' },
+        { value: 'Qualified', cls: 'bg-charcoal-900 text-emerald-300' },
+        { value: 'Closed', cls: 'bg-charcoal-900 text-slate-400' }
+      ];
+
       items.forEach((lead, idx) => {
         const tr = document.createElement('tr');
         tr.className = "hover:bg-charcoal-800/40 transition";
         const status = lead.status || 'New Lead';
         const rowId = lead.rowIndex != null ? lead.rowIndex : (lead.id || idx + 2);
+        const leadName = String(lead.fullName || 'Anonymous');
 
-        tr.innerHTML = `
-          <td class="py-2.5 pr-2">
-            <span class="font-semibold text-slate-200 block truncate leading-tight">${escapeHtmlText(lead.fullName || 'Anonymous')}</span>
-            <span class="text-[9px] text-slate-500 font-mono block mt-0.5">${formatLeadDate(lead.timestamp)}</span>
-          </td>
-          <td class="py-2.5 pr-2 whitespace-nowrap">
-            ${lead.phone ? `<a href="tel:${escapeHtmlText(lead.phone)}" class="text-[10px] text-bronze-400 hover:text-bronze-300 hover:underline flex items-center gap-1 font-mono leading-tight"><span>📞</span>${escapeHtmlText(lead.phone)}</a>` : ''}
-            ${lead.email ? `<a href="mailto:${escapeHtmlText(lead.email)}" class="text-[10px] text-slate-400 hover:text-slate-200 hover:underline flex items-center gap-1 font-mono leading-tight truncate max-w-[130px]" title="${escapeHtmlText(lead.email)}"><span>✉</span>${escapeHtmlText(lead.email)}</a>` : ''}
-            ${!lead.phone && !lead.email ? `<span class="text-[10px] text-slate-600 font-mono">—</span>` : ''}
-          </td>
-          <td class="py-2.5 pr-2 max-w-[170px]">
-            <span class="text-slate-300 font-medium block truncate text-[11px]" title="${escapeHtmlText(lead.subject)}">${escapeHtmlText(lead.subject || 'General Inquiry')}</span>
-            <span class="text-[10px] text-slate-500 block truncate mt-0.5" title="${escapeHtmlText(lead.message)}">${escapeHtmlText(lead.message || '—')}</span>
-          </td>
-          <td class="py-2.5 text-right whitespace-nowrap">
-            <select 
-              onchange="updateLeadStatus(${rowId}, this.value, '${escapeHtmlText(lead.fullName || 'Lead')}')" 
-              class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase cursor-pointer border transition focus:outline-none ${getLeadStatusColorClass(status)}"
-              title="Update lead status">
-              <option value="New Lead" class="bg-charcoal-900 text-amber-300" ${status === 'New Lead' ? 'selected' : ''}>New Lead</option>
-              <option value="Contacted" class="bg-charcoal-900 text-sky-300" ${status === 'Contacted' ? 'selected' : ''}>Contacted</option>
-              <option value="Qualified" class="bg-charcoal-900 text-emerald-300" ${status === 'Qualified' ? 'selected' : ''}>Qualified</option>
-              <option value="Closed" class="bg-charcoal-900 text-slate-400" ${status === 'Closed' ? 'selected' : ''}>Closed</option>
-            </select>
-          </td>
-        `;
+        // Column 1: Lead / Submitter
+        const tdName = document.createElement('td');
+        tdName.className = "py-2.5 pr-2";
+        const nameSpan = document.createElement('span');
+        nameSpan.className = "font-semibold text-slate-200 block truncate leading-tight";
+        nameSpan.textContent = leadName;
+        const dateSpan = document.createElement('span');
+        dateSpan.className = "text-[9px] text-slate-500 font-mono block mt-0.5";
+        dateSpan.textContent = formatLeadDate(lead.timestamp);
+        tdName.appendChild(nameSpan);
+        tdName.appendChild(dateSpan);
+
+        // Column 2: Contact (validated tel:/mailto: hrefs, zero HTML interpolation)
+        const tdContact = document.createElement('td');
+        tdContact.className = "py-2.5 pr-2 whitespace-nowrap";
+        const phoneHref = sanitizePhoneHref(lead.phone);
+        const emailHref = sanitizeEmailHref(lead.email);
+        if (phoneHref) {
+          const phoneLink = document.createElement('a');
+          phoneLink.href = phoneHref;
+          phoneLink.className = "text-[10px] text-bronze-400 hover:text-bronze-300 hover:underline flex items-center gap-1 font-mono leading-tight";
+          const phoneIcon = document.createElement('span');
+          phoneIcon.textContent = '📞';
+          phoneLink.appendChild(phoneIcon);
+          phoneLink.appendChild(document.createTextNode(String(lead.phone)));
+          tdContact.appendChild(phoneLink);
+        }
+        if (emailHref) {
+          const emailLink = document.createElement('a');
+          emailLink.href = emailHref;
+          emailLink.className = "text-[10px] text-slate-400 hover:text-slate-200 hover:underline flex items-center gap-1 font-mono leading-tight truncate max-w-[130px]";
+          emailLink.title = String(lead.email);
+          const emailIcon = document.createElement('span');
+          emailIcon.textContent = '✉';
+          emailLink.appendChild(emailIcon);
+          emailLink.appendChild(document.createTextNode(String(lead.email)));
+          tdContact.appendChild(emailLink);
+        }
+        if (!phoneHref && !emailHref) {
+          const dashSpan = document.createElement('span');
+          dashSpan.className = "text-[10px] text-slate-600 font-mono";
+          dashSpan.textContent = '—';
+          tdContact.appendChild(dashSpan);
+        }
+
+        // Column 3: Subject / Message
+        const tdMsg = document.createElement('td');
+        tdMsg.className = "py-2.5 pr-2 max-w-[170px]";
+        const subjSpan = document.createElement('span');
+        subjSpan.className = "text-slate-300 font-medium block truncate text-[11px]";
+        subjSpan.title = String(lead.subject || 'General Inquiry');
+        subjSpan.textContent = String(lead.subject || 'General Inquiry');
+        const msgSpan = document.createElement('span');
+        msgSpan.className = "text-[10px] text-slate-500 block truncate mt-0.5";
+        msgSpan.title = String(lead.message || '');
+        msgSpan.textContent = String(lead.message || '—');
+        tdMsg.appendChild(subjSpan);
+        tdMsg.appendChild(msgSpan);
+
+        // Column 4: Status Selector (DOM event listener — eliminates inline JS injection)
+        const tdStatus = document.createElement('td');
+        tdStatus.className = "py-2.5 text-right whitespace-nowrap";
+        const select = document.createElement('select');
+        select.className = `px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase cursor-pointer border transition focus:outline-none ${getLeadStatusColorClass(status)}`;
+        select.title = "Update lead status";
+        select.setAttribute('aria-label', `Update lead status for ${leadName}`);
+        statusChoices.forEach(optDef => {
+          const opt = document.createElement('option');
+          opt.value = optDef.value;
+          opt.className = optDef.cls;
+          opt.textContent = optDef.value;
+          if (status === optDef.value) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', (e) => {
+          updateLeadStatus(rowId, e.target.value, leadName);
+        });
+        tdStatus.appendChild(select);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdContact);
+        tr.appendChild(tdMsg);
+        tr.appendChild(tdStatus);
         tbody.appendChild(tr);
       });
     }
 
     async function updateLeadStatus(rowIndex, newStatus, leadName = 'Inquiry') {
       const lead = liveLeads.find(l => l.rowIndex === rowIndex || l.id === rowIndex);
+      const previousStatus = lead ? lead.status : null;
       if (lead) {
         lead.status = newStatus;
       }
-
-      // Sync status change to local persistent buffer
-      try {
-        const localBuffer = JSON.parse(localStorage.getItem('eyeofru_inquiries') || '[]');
-        const target = localBuffer.find(l => l.rowIndex === rowIndex || l.id === rowIndex || (lead && l.email && l.email === lead.email));
-        if (target) {
-          target.status = newStatus;
-          localStorage.setItem('eyeofru_inquiries', JSON.stringify(localBuffer));
-        }
-      } catch (e) {}
 
       renderLiveInquiries();
       updateQueueBadge();
 
       try {
-        await fetch(MASTER_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            timestamp: new Date().toISOString(),
-            clientId: CLIENT_NAME,
-            clientName: CLIENT_NAME,
-            action: "UPDATE_LEAD_STATUS",
-            rowIndex: rowIndex,
-            newStatus: newStatus,
-            leadName: leadName,
-            email: lead ? lead.email : ""
-          })
+        const result = await callConciergeApi({
+          action: "UPDATE_LEAD_STATUS",
+          rowIndex: rowIndex,
+          newStatus: newStatus,
+          email: lead ? lead.email : "",
+          timestamp: lead ? lead.timestamp : ""
         });
+        if (!result || result.status !== 'SUCCESS') {
+          throw new Error((result && result.message) || 'Status update was rejected by the ledger.');
+        }
         showToast(`Lead status updated: ${leadName} → ${newStatus}`, "success");
       } catch (err) {
-        console.warn("Update lead status warning:", err);
-        showToast(`Lead status updated: ${leadName} → ${newStatus} (buffered)`, "info");
+        console.warn("Update lead status error:", err);
+        if (lead && previousStatus != null) {
+          lead.status = previousStatus;
+          renderLiveInquiries();
+          updateQueueBadge();
+        }
+        showToast(err.message || `Failed to update status for ${leadName}.`, "error");
       }
     }
 
@@ -2564,40 +2663,21 @@ Applied Enhancements:
       const isExpedited = !!activeProposal.isExpedited;
       const initialStatus = isSensitive ? "REQUIRES_2STEP" : (isExpedited ? "EXPEDITED" : "PENDING_REVIEW");
 
-      // Add to staged items buffer and re-render
-      const newStagedItem = {
-        targetSection: activeProposal.targetSection,
-        field: activeProposal.field,
-        status: initialStatus,
-        isExpedited: isExpedited,
-        timestamp: new Date().toISOString()
-      };
-      stagedItems.push(newStagedItem);
-      renderStagingQueue();
-      updateQueueBadge();
-
-      // 1. Upload attached photos via Base64 to UPLOAD_ASSET on the master webhook
+      // 1. Upload attached photos via Base64 through authenticated /api/concierge-sync
       if (activeProposal.photos && activeProposal.photos.length > 0) {
         for (const photo of activeProposal.photos) {
           try {
             const rawBase64 = (photo.dataUrl && photo.dataUrl.includes(','))
               ? photo.dataUrl.split(',')[1]
-              : (photo.dataUrl || '');
+              : '';
+            if (!rawBase64) continue;
 
-            await fetch(MASTER_WEBHOOK_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                timestamp: new Date().toISOString(),
-                clientId: CLIENT_NAME,
-                clientName: CLIENT_NAME,
-                action: "UPLOAD_ASSET",
-                fileName: photo.name,
-                fileType: photo.type || 'image/jpeg',
-                fileSize: photo.size,
-                base64Data: rawBase64
-              })
+            await callConciergeApi({
+              action: "UPLOAD_ASSET",
+              fileName: photo.name,
+              fileType: photo.type || 'image/jpeg',
+              fileSize: photo.size,
+              base64Data: rawBase64
             });
           } catch (uploadErr) {
             console.warn("Asset upload warning:", uploadErr);
@@ -2605,53 +2685,50 @@ Applied Enhancements:
         }
       }
 
-      // 2. Submit SUBMIT_STAGING_REQUEST with isExpedited
+      // 2. Submit SUBMIT_STAGING_REQUEST through authenticated /api/concierge-sync
       const proposalPayload = { ...activeProposal };
-      if (proposalPayload.photos) {
-        proposalPayload.photos = proposalPayload.photos.map(p => ({
-          id: p.id,
-          name: p.name,
-          size: p.size,
-          sizeFormatted: p.sizeFormatted,
-          type: p.type
-        }));
-      }
+      delete proposalPayload.photos;
 
       try {
-        await fetch(MASTER_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            timestamp: new Date().toISOString(),
-            clientId: CLIENT_NAME,
-            clientName: CLIENT_NAME,
-            action: "SUBMIT_STAGING_REQUEST",
-            flaggedStatus: initialStatus,
-            isExpedited: isExpedited,
-            sla: activeProposal.sla || (isExpedited ? "EXPEDITED SLA: Tomorrow" : "Standard"),
-            submittedBy: "authorized-client@eyeofruenterprisesllc.com",
-            photoCount: (activeProposal.photos || []).length,
-            photoNames: (activeProposal.photos || []).map(p => p.name),
-            ...proposalPayload
-          })
+        const result = await callConciergeApi({
+          action: "SUBMIT_STAGING_REQUEST",
+          flaggedStatus: initialStatus,
+          isExpedited: isExpedited,
+          sla: activeProposal.sla || (isExpedited ? "EXPEDITED SLA: Tomorrow" : "Standard"),
+          photoCount: (activeProposal.photos || []).length,
+          photoNames: (activeProposal.photos || []).map(p => p.name),
+          ...proposalPayload
         });
-      } catch (e) {
-        console.warn("Webhook logged locally:", e);
+
+        if (!result || result.status !== 'SUCCESS') {
+          throw new Error((result && result.message) || 'Staging request was not accepted.');
+        }
+
+        const newStagedItem = {
+          targetSection: activeProposal.targetSection,
+          field: activeProposal.field,
+          status: initialStatus,
+          isExpedited: isExpedited,
+          timestamp: new Date().toISOString()
+        };
+        stagedItems.push(newStagedItem);
+        renderStagingQueue();
+        updateQueueBadge();
+
+        if (isSensitive) {
+          showToast("⚠️ Sensitive update staged! Agency engineering will call to confirm before releasing.", "info");
+        } else if (isExpedited) {
+          showToast("⚡ Proposal approved under EXPEDITED SLA for tomorrow's staging verification!", "success");
+        } else {
+          showToast("✓ Proposal approved and queued for Antigravity engineering review!", "success");
+        }
+
+        rejectDiff();
+        setTimeout(() => fetchStagingQueue(false), 2500);
+      } catch (err) {
+        console.warn("Staging submit error:", err);
+        showToast(err.message || "Failed to push proposal to staging queue. Please retry.", "error");
       }
-
-      if (isSensitive) {
-        showToast("⚠️ Sensitive update staged! Agency engineering will call to confirm before releasing.", "info");
-      } else if (isExpedited) {
-        showToast("⚡ Proposal approved under EXPEDITED SLA for tomorrow's staging verification!", "success");
-      } else {
-        showToast("✓ Proposal approved and queued for Antigravity engineering review!", "success");
-      }
-
-      rejectDiff();
-
-      // Trigger background sync after 2.5s to refresh synced ledger
-      setTimeout(() => fetchStagingQueue(false), 2500);
     }
   </script>
 

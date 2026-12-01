@@ -1,7 +1,59 @@
 /**
  * Eye Of Ru Enterprises — Universal Client Google Drive, Leads & Ingestion Webhook
  * Automated endpoint for client folder scaffolding, PDF audits, lead sheets, and lead notifications.
+ *
+ * SECURITY MODEL:
+ * - All operations require POST with a valid server-side `apiSecret` matching
+ *   Script Property `WEBHOOK_API_SECRET` (set in Apps Script Project Settings -> Script Properties).
+ * - Fails CLOSED if `WEBHOOK_API_SECRET` is unset or mismatched.
+ * - `doGet` exposes only a minimal unauthenticated health status (zero PII, zero sheet reads, zero aliases).
  */
+
+var AGENCY_EMAIL = "agency@eyeofruenterprisesllc.com";
+
+/**
+ * Constant-time string comparison to prevent timing leaks on API secret checks.
+ */
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  var lenA = a.length;
+  var lenB = b.length;
+  var diff = lenA ^ lenB;
+  var maxLen = Math.max(lenA, lenB);
+  for (var i = 0; i < maxLen; i++) {
+    var codeA = i < lenA ? a.charCodeAt(i) : 0;
+    var codeB = i < lenB ? b.charCodeAt(i) : 0;
+    diff |= (codeA ^ codeB);
+  }
+  return diff === 0 && lenA > 0;
+}
+
+/**
+ * Verifies the shared webhook secret stored in Apps Script Properties (`WEBHOOK_API_SECRET`).
+ * Always fails closed if the property is not configured.
+ */
+function verifyApiSecret(providedSecret) {
+  var configured = PropertiesService.getScriptProperties().getProperty("WEBHOOK_API_SECRET");
+  if (!configured || configured.length < 16) {
+    return { ok: false, message: "Server webhook secret is not configured." };
+  }
+  if (!constantTimeEqual(providedSecret || "", configured)) {
+    return { ok: false, message: "Unauthorized request." };
+  }
+  return { ok: true };
+}
+
+/**
+ * Neutralizes spreadsheet formula injection (CSV/Excel/Sheets =, +, -, @ prefixes).
+ */
+function sanitizeSheetCell(value) {
+  if (value === null || value === undefined) return "";
+  var str = String(value);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
 
 function doPost(e) {
   try {
@@ -10,46 +62,53 @@ function doPost(e) {
     }
 
     var data = JSON.parse(e.postData.contents);
+
+    // Mandatory Server-Side Authentication Gate (Fail-Closed)
+    var authCheck = verifyApiSecret(data.apiSecret);
+    if (!authCheck.ok) {
+      return jsonResponse({ status: "UNAUTHORIZED", message: authCheck.message });
+    }
+
     var action = data.action || "UPLOAD_AUDIT";
     var clientName = sanitizeName(data.clientName || "General Client");
+    if (!clientName) {
+      return jsonResponse({ status: "ERROR", message: "Invalid clientName." });
+    }
 
-    // Route 1: Test Email Verification
+    // Route 1: Test Email Verification (Locked strictly to AGENCY_EMAIL — no open relay)
     if (action === "TEST_EMAIL") {
-      var toEmail = data.toEmail || "agency@eyeofruenterprisesllc.com";
+      var toEmail = AGENCY_EMAIL;
       var testSubject = "Eye Of Ru Test Transmission from agency@";
       var testHtml = "<div style='font-family:sans-serif;padding:20px;background:#0d0f12;color:#f8fafc;border-radius:8px;'>" +
         "<h2 style='color:#c89b4e;margin-top:0;'>Eye Of Ru Enterprises</h2>" +
         "<p>This is a verified test email sent via Google Apps Script.</p>" +
-        "<p><strong>Configured Sender Alias:</strong> agency@eyeofruenterprisesllc.com</p>" +
-        "<p><strong>Timestamp:</strong> " + new Date().toString() + "</p>" +
+        "<p><strong>Configured Sender Alias:</strong> " + escapeHtml(AGENCY_EMAIL) + "</p>" +
+        "<p><strong>Timestamp:</strong> " + escapeHtml(new Date().toString()) + "</p>" +
         "</div>";
 
       var emailResult = sendAgencyEmail(toEmail, toEmail, testSubject, testHtml);
-      var aliases = [];
-      try { aliases = GmailApp.getAliases(); } catch (aErr) {}
 
       return jsonResponse({
         status: emailResult.success ? "SUCCESS" : "ERROR",
         action: "TEST_EMAIL",
         sentTo: toEmail,
-        emailSent: emailResult.success,
-        emailResult: emailResult,
-        senderUsed: emailResult.fromUsed,
-        availableAliases: aliases
+        emailSent: emailResult.success
       });
     }
 
     // Establish Master Client Folder Hierarchy
     var clientFolders = getClientFolderTree(clientName);
 
-    // Route 2: Upload Audit PDF
+    // Route 2: Upload Audit PDF (Private Drive access by default)
     if (action === "UPLOAD_AUDIT") {
-      var fileName = data.fileName || (clientName + "_Audit_Report_" + Utilities.formatDate(new Date(), "America/New_York", "yyyy-MM-dd") + ".pdf");
+      var fileName = sanitizeAssetFileName(
+        data.fileName || (clientName + "_Audit_Report_" + Utilities.formatDate(new Date(), "America/New_York", "yyyy-MM-dd") + ".pdf"),
+        "pdf"
+      );
       var pdfBytes = Utilities.base64Decode(data.base64Pdf);
       var pdfBlob = Utilities.newBlob(pdfBytes, "application/pdf", fileName);
 
       var auditFile = clientFolders.audits.createFile(pdfBlob);
-      auditFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
       return jsonResponse({
         status: "SUCCESS",
@@ -57,7 +116,6 @@ function doPost(e) {
         clientName: clientName,
         fileName: fileName,
         fileUrl: auditFile.getUrl(),
-        downloadUrl: auditFile.getDownloadUrl(),
         folderUrl: clientFolders.audits.getUrl(),
         clientRootUrl: clientFolders.clientRoot.getUrl()
       });
@@ -83,39 +141,60 @@ function doPost(e) {
       });
     }
 
-    // Route 4: Submit Lead from Client Website Contact Form
+    // Route 4: Submit Lead from Verified Server Proxy (/api/lead)
     else if (action === "SUBMIT_LEAD") {
+      if (data.turnstileVerified !== true) {
+        return jsonResponse({ status: "ERROR", message: "Turnstile verification is required." });
+      }
+
       var sheetData = getOrCreateClientSheet(clientFolders, clientName);
       var leadsSheet = sheetData.ss.getSheetByName("Leads") || sheetData.ss.getSheets()[0];
 
       var timestamp = new Date();
-      var fullName = data.fullName || data.name || "Anonymous";
-      var email = data.email || "";
-      var phone = data.phone || "";
-      var subject = data.subject || "General Inquiry";
-      var message = data.message || "";
-      var turnstile = data.turnstileVerified ? "VERIFIED" : "UNVERIFIED";
+      var fullName = String(data.fullName || data.name || "Anonymous").slice(0, 150);
+      var email = String(data.email || "").trim().slice(0, 254);
+      var phone = String(data.phone || "").trim().slice(0, 40);
+      var subject = String(data.subject || "General Inquiry").slice(0, 200);
+      var message = String(data.message || "").slice(0, 5000);
+      var turnstile = "VERIFIED";
 
-      leadsSheet.appendRow([timestamp, fullName, email, phone, subject, message, "New Lead", turnstile]);
+      leadsSheet.appendRow([
+        timestamp,
+        sanitizeSheetCell(fullName),
+        sanitizeSheetCell(email),
+        sanitizeSheetCell(phone),
+        sanitizeSheetCell(subject),
+        sanitizeSheetCell(message),
+        "New Lead",
+        turnstile
+      ]);
 
-      // Dispatch Email Notification to Business Owner
-      var notifyEmail = data.notifyEmail || "agency@eyeofruenterprisesllc.com";
-      var leadSubject = "[NEW LEAD] " + fullName + " (" + clientName + ")";
+      // Dispatch Email Notification strictly to AGENCY_EMAIL (never accept caller-controlled notifyEmail)
+      var notifyEmail = AGENCY_EMAIL;
+      var safeClientName = escapeHtml(clientName);
+      var safeFullName = escapeHtml(fullName);
+      var safeEmail = escapeHtml(email);
+      var safePhone = escapeHtml(phone);
+      var safeSubject = escapeHtml(subject);
+      var safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+      var safePhoneHref = phone.replace(/[^0-9+\-().\s]/g, "");
+
+      var leadSubject = "[NEW LEAD] " + fullName.replace(/[\r\n]/g, " ") + " (" + clientName + ")";
       var leadHtml = "<div style='font-family:sans-serif;max-width:600px;margin:auto;padding:24px;background:#0d0f12;color:#e2e8f0;border-radius:12px;border:1px solid #c89b4e;'>" +
         "<h2 style='color:#c89b4e;margin-top:0;font-size:20px;'>New Website Inquiry Received</h2>" +
-        "<p style='color:#94a3b8;font-size:13px;'>The following lead was submitted through the " + clientName + " website:</p>" +
+        "<p style='color:#94a3b8;font-size:13px;'>The following lead was submitted through the " + safeClientName + " website:</p>" +
         "<div style='background:#14181e;padding:16px;border-radius:8px;margin:16px 0;'>" +
-        "<p style='margin:6px 0;'><strong>Full Name:</strong> " + fullName + "</p>" +
-        "<p style='margin:6px 0;'><strong>Email:</strong> <a href='mailto:" + email + "' style='color:#c89b4e;'>" + email + "</a></p>" +
-        "<p style='margin:6px 0;'><strong>Phone:</strong> <a href='tel:" + phone + "' style='color:#c89b4e;'>" + phone + "</a></p>" +
-        "<p style='margin:6px 0;'><strong>Subject:</strong> " + subject + "</p>" +
+        "<p style='margin:6px 0;'><strong>Full Name:</strong> " + safeFullName + "</p>" +
+        "<p style='margin:6px 0;'><strong>Email:</strong> " + (email ? "<a href='mailto:" + encodeURIComponent(email) + "' style='color:#c89b4e;'>" + safeEmail + "</a>" : "—") + "</p>" +
+        "<p style='margin:6px 0;'><strong>Phone:</strong> " + (safePhoneHref ? "<a href='tel:" + encodeURIComponent(safePhoneHref) + "' style='color:#c89b4e;'>" + safePhone + "</a>" : "—") + "</p>" +
+        "<p style='margin:6px 0;'><strong>Subject:</strong> " + safeSubject + "</p>" +
         "<p style='margin:6px 0;'><strong>Message:</strong></p>" +
-        "<blockquote style='margin:8px 0 0 0;padding-left:12px;border-left:3px solid #c89b4e;color:#cbd5e1;'>" + message + "</blockquote>" +
+        "<blockquote style='margin:8px 0 0 0;padding-left:12px;border-left:3px solid #c89b4e;color:#cbd5e1;'>" + safeMessage + "</blockquote>" +
         "</div>" +
-        (email ? "<div style='margin:14px 0;'><a href='mailto:" + encodeURIComponent(email) + "?subject=Re:%20" + encodeURIComponent(subject) + "' style='background:#c89b4e;color:#0d0f12;text-decoration:none;font-weight:bold;font-size:12px;padding:9px 16px;border-radius:6px;display:inline-block;'>Reply to " + escapeHtml(fullName) + " (" + escapeHtml(email) + ") ↗</a></div>" : "") +
-        "<p style='font-size:12px;color:#64748b;'>Hit 'Reply' directly to respond to " + fullName + ".</p>" +
+        (email ? "<div style='margin:14px 0;'><a href='mailto:" + encodeURIComponent(email) + "?subject=Re:%20" + encodeURIComponent(subject) + "' style='background:#c89b4e;color:#0d0f12;text-decoration:none;font-weight:bold;font-size:12px;padding:9px 16px;border-radius:6px;display:inline-block;'>Reply to " + safeFullName + " (" + safeEmail + ") ↗</a></div>" : "") +
+        "<p style='font-size:12px;color:#64748b;'>Hit 'Reply' directly to respond to " + safeFullName + ".</p>" +
         "<div style='margin-top:20px;padding-top:12px;border-top:1px solid #2c3543;font-size:11px;color:#64748b;'>" +
-        "Logged to Google Sheet: <a href='" + sheetData.ss.getUrl() + "' style='color:#c89b4e;'>View Lead Sheet</a>" +
+        "Logged to Google Sheet: <a href='" + escapeHtml(sheetData.ss.getUrl()) + "' style='color:#c89b4e;'>View Lead Sheet</a>" +
         "</div>" +
         "</div>";
 
@@ -126,8 +205,7 @@ function doPost(e) {
         action: "SUBMIT_LEAD",
         clientName: clientName,
         leadLogged: true,
-        notificationSentTo: notifyEmail,
-        senderUsed: emailResult.fromUsed
+        emailSent: emailResult.success
       });
     }
 
@@ -189,7 +267,6 @@ function doPost(e) {
 
       var assetBlob = Utilities.newBlob(assetBytes, safeMimeType, safeFileName);
       var assetFile = clientFolders.brand.createFile(assetBlob);
-      assetFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
       return jsonResponse({
         status: "SUCCESS",
@@ -201,7 +278,6 @@ function doPost(e) {
         fileSize: assetBytes.length,
         fileId: assetFile.getId(),
         fileUrl: assetFile.getUrl(),
-        downloadUrl: assetFile.getDownloadUrl(),
         folderName: "02_Brand Assets & Media",
         folderUrl: clientFolders.brand.getUrl(),
         clientRootUrl: clientFolders.clientRoot.getUrl()
@@ -239,7 +315,7 @@ function doPost(e) {
       else if (data.subfolder === "root") targetFolder = clientFolders.clientRoot;
       else if (data.subfolder === "brand") targetFolder = clientFolders.brand;
 
-      // Create or update file in client folder
+      // Create or update file in client folder (private Drive permissions preserved)
       var existingFiles = targetFolder.getFilesByName(fileName);
       var file;
       if (existingFiles.hasNext()) {
@@ -248,7 +324,6 @@ function doPost(e) {
       } else {
         file = targetFolder.createFile(fileName, content, MimeType.PLAIN_TEXT);
       }
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
       // Also sync to Site_Copy tab in client operational spreadsheet
       var sheetData = getOrCreateClientSheet(clientFolders, clientName);
@@ -364,23 +439,7 @@ function doPost(e) {
       inspectFolder(clientFolders.clientRoot, "Client Root");
       inspectFolder(clientFolders.audits, "01_Audits & Proposals");
 
-      // Also check the specific known fileId from earlier
-      var knownFileId = "1L8cDH5z_ggiyoNk6nsisAlqPPwq3cdFU";
-      var knownFileComments = [];
-      try {
-        var kResp = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + knownFileId + "/comments?fields=comments(id,content,quotedFileContent,author,createdTime,resolved,replies)", {
-          headers: { "Authorization": "Bearer " + token },
-          muteHttpExceptions: true
-        });
-        if (kResp.getResponseCode() === 200) {
-          var kJson = JSON.parse(kResp.getContentText());
-          if (kJson.comments) {
-            knownFileComments = kJson.comments;
-          }
-        }
-      } catch (kErr) {}
-
-      // Inspect all files in the client folder hierarchy
+      // Inspect files scoped strictly to this client's isolated folder hierarchy
       var allClientFiles = [];
       var dataFiles = clientFolders.data.getFiles();
       while (dataFiles.hasNext()) {
@@ -408,27 +467,6 @@ function doPost(e) {
         });
       }
 
-      // Also check files shared with this account
-      var sharedFiles = [];
-      var sIter = DriveApp.searchFiles("sharedWithMe = true and trashed = false");
-      while (sIter.hasNext() && sharedFiles.length < 20) {
-        var sFile = sIter.next();
-        var sBody = "";
-        try {
-          if (sFile.getMimeType() === "application/vnd.google-apps.document") {
-            sBody = DocumentApp.openById(sFile.getId()).getBody().getText();
-          }
-        } catch (eSb) {}
-        sharedFiles.push({
-          id: sFile.getId(),
-          name: sFile.getName(),
-          mimeType: sFile.getMimeType(),
-          lastUpdated: sFile.getLastUpdated(),
-          url: sFile.getUrl(),
-          body: sBody
-        });
-      }
-
       // Check operational sheet rows for user notes
       var notesFromSheet = [];
       if (rows && rows.length > 0) {
@@ -450,8 +488,7 @@ function doPost(e) {
         clientName: clientName,
         rowCount: rows.length,
         notesFromSheet: notesFromSheet,
-        allClientFiles: allClientFiles,
-        sharedFiles: sharedFiles
+        allClientFiles: allClientFiles
       });
     }
 
@@ -496,18 +533,18 @@ function doPost(e) {
         operatorNotes = operatorNotes ? (operatorNotes + " | " + assetNote) : assetNote;
       }
 
-      // Append row to Staging_Queue
+      // Append sanitized row to Staging_Queue
       queueSheet.appendRow([
         timestamp,
-        clientName,
-        targetSection,
-        field,
-        currentValue,
-        proposedValue,
-        initialStatus,
-        clientRationale,
-        submittedBy,
-        operatorNotes
+        sanitizeSheetCell(clientName),
+        sanitizeSheetCell(targetSection),
+        sanitizeSheetCell(field),
+        sanitizeSheetCell(currentValue),
+        sanitizeSheetCell(proposedValue),
+        sanitizeSheetCell(initialStatus),
+        sanitizeSheetCell(clientRationale),
+        sanitizeSheetCell(submittedBy),
+        sanitizeSheetCell(operatorNotes)
       ]);
 
       // Dispatch High-Priority Email Notification to Agency
@@ -862,9 +899,9 @@ function sendStagingAlertEmail(clientName, targetSection, field, currentValue, p
 
       "<h2 style='color:#f8fafc;font-size:18px;margin:0 0 10px 0;'>Staging Proposal Awaiting Review</h2>" +
       "<div style='background:#141820;padding:12px;border-radius:8px;margin-bottom:16px;font-size:12px;color:#94a3b8;'>" +
-        "<p style='margin:4px 0;'><strong>Client:</strong> <span style='color:#f1f5f9;'>" + clientName + "</span></p>" +
-        "<p style='margin:4px 0;'><strong>Target Component:</strong> <span style='color:#c89b4e;'>" + targetSection + " › " + field + "</span></p>" +
-        "<p style='margin:4px 0;'><strong>Submitted By:</strong> <span style='color:#cbd5e1;'>" + (submittedBy || "Authorized Client") + "</span></p>" +
+        "<p style='margin:4px 0;'><strong>Client:</strong> <span style='color:#f1f5f9;'>" + escapeHtml(clientName) + "</span></p>" +
+        "<p style='margin:4px 0;'><strong>Target Component:</strong> <span style='color:#c89b4e;'>" + escapeHtml(targetSection) + " › " + escapeHtml(field) + "</span></p>" +
+        "<p style='margin:4px 0;'><strong>Submitted By:</strong> <span style='color:#cbd5e1;'>" + escapeHtml(submittedBy || "Authorized Client") + "</span></p>" +
         "<p style='margin:4px 0;'><strong>Timestamp:</strong> <span style='color:#cbd5e1;'>" + Utilities.formatDate(new Date(), "America/New_York", "yyyy-MM-dd HH:mm:ss") + " EST</span></p>" +
       "</div>" +
 
@@ -945,7 +982,7 @@ function sendClientDeploymentConfirmation(clientEmail, clientName, targetSection
         "<span style='color:#10b981;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;'>Eye Of Ru Enterprises · Studio Notice</span>" +
       "</div>" +
       "<h2 style='color:#f8fafc;font-size:18px;margin:0 0 10px 0;'>Your Staged Update Has Been Approved & Deployed</h2>" +
-      "<p style='color:#94a3b8;font-size:13px;line-height:1.5;'>We are pleased to inform you that your requested adjustment to <strong>" + targetSection + " (" + field + ")</strong> has been verified by our engineering team and deployed to production on Cloudflare Pages.</p>" +
+      "<p style='color:#94a3b8;font-size:13px;line-height:1.5;'>We are pleased to inform you that your requested adjustment to <strong>" + escapeHtml(targetSection) + " (" + escapeHtml(field) + ")</strong> has been verified by our engineering team and deployed to production on Cloudflare Pages.</p>" +
       "<div style='background:#0b1a13;border:1px solid rgba(16,185,129,0.3);padding:14px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:12px;color:#86efac;white-space:pre-wrap;'>" +
         escapeHtml(proposedValue) +
       "</div>" +
@@ -1280,7 +1317,12 @@ function getOrCreateFolder(parent, name) {
 }
 
 function sanitizeName(name) {
-  return name.replace(/[\/\\:*?"<>|]/g, "_").trim();
+  return String(name || "")
+    .replace(/[\x00-\x1f\x7f]/g, "")
+    .replace(/[\/\\:*?"<>|]/g, "_")
+    .replace(/\.\.+/g, "")
+    .trim()
+    .slice(0, 100);
 }
 
 function jsonResponse(obj) {
@@ -1288,51 +1330,15 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet(e) {
-  var aliases = [];
-  try { aliases = GmailApp.getAliases(); } catch (err) {}
-
-  if (e && e.parameter && e.parameter.action === "GET_STAGING_QUEUE") {
-    var clientName = sanitizeName(e.parameter.clientName || "General Client");
-    var clientFolders = getClientFolderTree(clientName);
-    var queueItems = getStagingQueueItems(clientFolders, clientName, e.parameter.includeArchived, e.parameter.limit);
-    return jsonResponse({
-      status: "SUCCESS",
-      action: "GET_STAGING_QUEUE",
-      clientName: clientName,
-      count: queueItems.length,
-      items: queueItems
-    });
-  }
-
-  if (e && e.parameter && e.parameter.action === "GET_LEADS") {
-    var clientName = sanitizeName(e.parameter.clientName || "General Client");
-    var clientFolders = getClientFolderTree(clientName);
-    var leadItems = getLeadItems(clientFolders, clientName, e.parameter.includeArchived, e.parameter.limit);
-    return jsonResponse({
-      status: "SUCCESS",
-      action: "GET_LEADS",
-      clientName: clientName,
-      count: leadItems.length,
-      leads: leadItems
-    });
-  }
-
-  if (e && e.parameter && e.parameter.action === "ARCHIVE_OLD_RECORDS") {
-    var clientName = sanitizeName(e.parameter.clientName || "General Client");
-    var clientFolders = getClientFolderTree(clientName);
-    var archiveResult = archiveOldRecords(clientFolders, clientName);
-    return jsonResponse(archiveResult);
-  }
-
-  var statusInfo = {
+/**
+ * Unauthenticated GET handler — strictly minimal health probe only.
+ * Zero PII, zero sheet reads, zero Drive access, zero email/alias enumeration.
+ * All data operations require authenticated POST with `apiSecret`.
+ */
+function doGet() {
+  return jsonResponse({
     status: "ACTIVE",
-    version: "1.4.0",
-    service: "Eye Of Ru Ingestion & Leads Webhook",
-    activeUser: Session.getActiveUser().getEmail(),
-    availableAliases: aliases,
-    supportsAgencyAlias: (aliases.indexOf("agency@eyeofruenterprisesllc.com") > -1)
-  };
-  return jsonResponse(statusInfo);
+    service: "Eye Of Ru Ingestion Webhook"
+  });
 }
 

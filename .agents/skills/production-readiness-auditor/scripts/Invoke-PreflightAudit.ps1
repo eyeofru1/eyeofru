@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Eye Of Ru Enterprises — Automated Pre-Flight Production Readiness Auditor.
 .DESCRIPTION
@@ -113,12 +113,16 @@ if (Test-Path $indexHtmlPath) {
 }
 
 # 5. Form and Turnstile Security
-Write-Host "`n[Check 5/7] Verifying Form Webhook and Turnstile..." -ForegroundColor Yellow
+Write-Host "`n[Check 5/7] Verifying Form Proxy and Turnstile..." -ForegroundColor Yellow
 if (Test-Path $indexHtmlPath) {
   $hasTurnstile = $indexHtml -match 'challenges\.cloudflare\.com/turnstile'
-  $hasWebhook = ($indexHtml -match 'script\.google\.com/macros/s/') -or ($indexHtml -match 'handleFormSubmit')
-  $auditResults['FormIntegrity'] = if ($hasTurnstile -and $hasWebhook) {
-    'PASS (Google Apps Script Webhook + Cloudflare Turnstile Zero-Bot Shield)'
+  $hasSecureProxy = ($indexHtml -match '/api/lead') -or ($indexHtml -match 'handleInquirySubmit')
+  $hasExposedGasUrl = $indexHtml -match 'script\.google\.com/macros/s/'
+  $auditResults['FormIntegrity'] = if ($hasTurnstile -and $hasSecureProxy -and -not $hasExposedGasUrl) {
+    'PASS (Server-Side /api/lead Proxy + Cloudflare Turnstile Zero-Bot Shield; 0 Exposed GAS URLs)'
+  } elseif ($hasExposedGasUrl) {
+    $hasFailures = $true
+    'FAIL (Raw Google Apps Script webhook URL exposed in public HTML)'
   } else {
     $hasFailures = $true
     'FAIL'

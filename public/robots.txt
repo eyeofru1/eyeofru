@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /concierge
+Disallow: /concierge.html
+Disallow: /api/
 
 Sitemap: https://eyeofruenterprisesllc.pages.dev/sitemap.xml

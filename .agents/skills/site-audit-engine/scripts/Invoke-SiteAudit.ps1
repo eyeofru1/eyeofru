@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Aura Diagnostic Engine (ADE) — Automated Site Audit & Headless Chrome PDF Generator.
 .DESCRIPTION
@@ -239,18 +239,32 @@ if ($process.ExitCode -eq 0 -and (Test-Path $pdfOutputPath)) {
 # 8. Upload to Google Drive via Master Apps Script Webhook
 if ($UploadToDrive) {
   if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl)) {
-    # Attempt to read from .env in project root
-    $envPath = Join-Path $projectRoot ".env"
-    if (Test-Path $envPath) {
-      $envContent = Get-Content $envPath -Raw
-      if ($envContent -match 'GOOGLE_DRIVE_WEBHOOK_URL\s*=\s*["'']?([^"''\r\n]+)') {
-        $GoogleAppsScriptUrl = $matches[1]
-      }
+    $GoogleAppsScriptUrl = $env:EYEOFRU_GAS_WEBHOOK_URL
+  }
+  if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl)) {
+    $GoogleAppsScriptUrl = $env:GAS_WEBHOOK_URL
+  }
+  if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl)) {
+    $GoogleAppsScriptUrl = $env:GOOGLE_DRIVE_WEBHOOK_URL
+  }
+  $webhookSecret = $env:EYEOFRU_GAS_WEBHOOK_SECRET
+  if ([string]::IsNullOrWhiteSpace($webhookSecret)) {
+    $webhookSecret = $env:GAS_WEBHOOK_SECRET
+  }
+
+  $envPath = Join-Path $projectRoot ".env"
+  if (Test-Path $envPath) {
+    $envContent = Get-Content $envPath -Raw
+    if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl) -and $envContent -match '(?:EYEOFRU_GAS_WEBHOOK_URL|GAS_WEBHOOK_URL|GOOGLE_DRIVE_WEBHOOK_URL)\s*=\s*["'']?([^"''\r\n]+)') {
+      $GoogleAppsScriptUrl = $matches[1]
+    }
+    if ([string]::IsNullOrWhiteSpace($webhookSecret) -and $envContent -match '(?:EYEOFRU_GAS_WEBHOOK_SECRET|GAS_WEBHOOK_SECRET)\s*=\s*["'']?([^"''\r\n]+)') {
+      $webhookSecret = $matches[1]
     }
   }
 
-  if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl)) {
-    Write-Warning "[ADE] No GoogleAppsScriptUrl provided or found in .env. Skipping Drive upload."
+  if ([string]::IsNullOrWhiteSpace($GoogleAppsScriptUrl) -or [string]::IsNullOrWhiteSpace($webhookSecret)) {
+    Write-Warning "[ADE] Missing EYEOFRU_GAS_WEBHOOK_URL or EYEOFRU_GAS_WEBHOOK_SECRET. Skipping Drive upload."
     return
   }
 
@@ -259,6 +273,7 @@ if ($UploadToDrive) {
   $base64Pdf = [System.Convert]::ToBase64String($pdfBytes)
 
   $payload = @{
+    apiSecret = $webhookSecret
     action = "UPLOAD_AUDIT"
     clientName = $ClientName
     fileName = $pdfFileName

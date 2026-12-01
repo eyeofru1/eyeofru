@@ -9,33 +9,23 @@
 
 const HEADERS = {
   'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Cache-Control': 'public, max-age=300'
+  'Cache-Control': 'private, no-store',
+  'X-Robots-Tag': 'noindex, nofollow, noarchive'
 };
 
 /**
- * Handle CORS preflight requests
- */
-export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Cache-Control': 'public, max-age=86400'
-    }
-  });
-}
-
-/**
- * Main GET handler for /api/analytics
+ * Main GET handler for /api/analytics (Protected by Cloudflare Access in _middleware.js)
  * @param {object} context - Cloudflare Pages Function context
  */
 export async function onRequestGet(context) {
   try {
+    if (!context.data?.authenticatedEmail) {
+      return new Response(
+        JSON.stringify({ status: 'UNAUTHORIZED', message: 'Authentication required.' }),
+        { status: 401, headers: HEADERS }
+      );
+    }
+
     const url = new URL(context.request.url);
     const rawDays = url.searchParams.get('days');
     const days = rawDays === '7' ? 7 : 30;
@@ -75,11 +65,7 @@ export async function onRequestGet(context) {
       }),
       {
         status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'no-store'
-        }
+        headers: HEADERS
       }
     );
   }

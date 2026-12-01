@@ -15,11 +15,40 @@
 [CmdletBinding()]
 param(
     [string]$ClientName = "Eye Of Ru Enterprises",
-    [string]$WebhookUrl = "https://script.google.com/macros/s/AKfycbwu1fGsevglqSx7fdStlPsNWvqSu9JBpIqBliwlPnDxdEOCKBkfWRHgzj1e3WDXAaWn/exec",
+    [string]$WebhookUrl = $env:EYEOFRU_GAS_WEBHOOK_URL,
+    [string]$WebhookSecret = $env:EYEOFRU_GAS_WEBHOOK_SECRET,
     [switch]$CleanArchive
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($WebhookUrl)) {
+    $WebhookUrl = $env:GAS_WEBHOOK_URL
+}
+if ([string]::IsNullOrWhiteSpace($WebhookUrl)) {
+    $WebhookUrl = $env:GOOGLE_DRIVE_WEBHOOK_URL
+}
+if ([string]::IsNullOrWhiteSpace($WebhookSecret)) {
+    $WebhookSecret = $env:GAS_WEBHOOK_SECRET
+}
+
+if ([string]::IsNullOrWhiteSpace($WebhookUrl) -or [string]::IsNullOrWhiteSpace($WebhookSecret)) {
+    Write-Host "[ERROR] Missing EYEOFRU_GAS_WEBHOOK_URL or EYEOFRU_GAS_WEBHOOK_SECRET in environment." -ForegroundColor Red
+    Write-Host "Run via Manage-Credentials.ps1 or supply -WebhookUrl and -WebhookSecret." -ForegroundColor Yellow
+    exit 1
+}
+
+function Invoke-AuthenticatedGasPost {
+    param(
+        [Parameter(Mandatory = $true)]
+        [hashtable]$Body,
+        [int]$TimeoutSec = 30
+    )
+    $payload = $Body.Clone()
+    $payload["apiSecret"] = $WebhookSecret
+    $json = $payload | ConvertTo-Json -Depth 10
+    return Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $json -ContentType "application/json; charset=utf-8" -TimeoutSec $TimeoutSec
+}
 
 function Write-Header {
     Clear-Host
@@ -28,7 +57,7 @@ function Write-Header {
     Write-Host " [AIR-GAPPED]" -ForegroundColor Green
     Write-Host "==========================================================================" -ForegroundColor DarkYellow
     Write-Host " Target Client : $ClientName" -ForegroundColor Cyan
-    Write-Host " Webhook URL   : $WebhookUrl" -ForegroundColor DarkGray
+    Write-Host " Auth Posture  : Authenticated POST (Server Secret)" -ForegroundColor DarkGray
     Write-Host " Synchronized  : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" -ForegroundColor DarkGray
     Write-Host "==========================================================================`n" -ForegroundColor DarkYellow
 }
@@ -36,9 +65,10 @@ function Write-Header {
 function Invoke-LedgerCleanArchive {
     Write-Host "`nInitiating Google Apps Script 30-Day Ledger Archiving..." -ForegroundColor Cyan
     try {
-        $escapedName = [System.Uri]::EscapeDataString($ClientName)
-        $uri = "$WebhookUrl`?action=ARCHIVE_OLD_RECORDS`&clientName=$escapedName"
-        $res = Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec 30
+        $res = Invoke-AuthenticatedGasPost -Body @{
+            action     = "ARCHIVE_OLD_RECORDS"
+            clientName = $ClientName
+        } -TimeoutSec 30
         if ($res.status -eq "SUCCESS") {
             Write-Host "[OK] Ledger Archiving Complete!" -ForegroundColor Green
             Write-Host " Archived Leads Count   : $($res.archivedLeadsCount)" -ForegroundColor Green
@@ -62,12 +92,17 @@ Write-Header
 Write-Host "Fetching staging queue proposals from Google Apps Script..." -ForegroundColor Cyan
 
 try {
-    $escapedName = [System.Uri]::EscapeDataString($ClientName)
-    $uri = "$WebhookUrl`?action=GET_STAGING_QUEUE`&clientName=$escapedName"
-    $response = Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec 15
+    $response = Invoke-AuthenticatedGasPost -Body @{
+        action     = "GET_STAGING_QUEUE"
+        clientName = $ClientName
+    } -TimeoutSec 15
+    if ($response.status -eq "UNAUTHORIZED") {
+        Write-Host "[ERROR] Webhook rejected GAS_WEBHOOK_SECRET (UNAUTHORIZED)." -ForegroundColor Red
+        exit 1
+    }
 } catch {
     Write-Host "Failed to reach Google Apps Script webhook: $_" -ForegroundColor Red
-    Write-Host "Verify internet connectivity or webhook URL." -ForegroundColor DarkGray
+    Write-Host "Verify internet connectivity, webhook URL, or GAS_WEBHOOK_SECRET." -ForegroundColor DarkGray
     exit 1
 }
 
@@ -221,8 +256,7 @@ foreach ($item in $pendingItems) {
             proposedValue = $item.proposedValue
             operatorNotes = "Approved and deployed via Antigravity operator CLI"
         }
-        $payloadJson = $payloadObj | ConvertTo-Json
-        $res = Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $payloadJson -ContentType "application/json; charset=utf-8"
+        $res = Invoke-AuthenticatedGasPost -Body $payloadObj
         Write-Host "[OK] Status updated to DEPLOYED. Client email dispatched: $($res.clientNotified)" -ForegroundColor Green
         Start-Sleep -Seconds 2
     }
@@ -239,8 +273,7 @@ foreach ($item in $pendingItems) {
             proposedValue = $item.proposedValue
             operatorNotes = "Expedited 24h SLA flagged by operator CLI"
         }
-        $payloadJson = $payloadObj | ConvertTo-Json
-        $res = Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $payloadJson -ContentType "application/json; charset=utf-8"
+        $res = Invoke-AuthenticatedGasPost -Body $payloadObj
         Write-Host "[OK] Status updated to EXPEDITED in Google Sheet ledger." -ForegroundColor Yellow
         Start-Sleep -Seconds 2
     }
@@ -255,8 +288,7 @@ foreach ($item in $pendingItems) {
             submittedBy   = $item.submittedBy
             operatorNotes = "2-Step Flagged: $notes"
         }
-        $payloadJson = $payloadObj | ConvertTo-Json
-        $res = Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $payloadJson -ContentType "application/json; charset=utf-8"
+        $res = Invoke-AuthenticatedGasPost -Body $payloadObj
         Write-Host "[OK] Status updated to REQUIRES_2STEP in Google Sheet ledger." -ForegroundColor Magenta
         Start-Sleep -Seconds 2
     }
@@ -270,8 +302,7 @@ foreach ($item in $pendingItems) {
             submittedBy   = $item.submittedBy
             operatorNotes = "Under engineering evaluation in Antigravity"
         }
-        $payloadJson = $payloadObj | ConvertTo-Json
-        $res = Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $payloadJson -ContentType "application/json; charset=utf-8"
+        $res = Invoke-AuthenticatedGasPost -Body $payloadObj
         Write-Host "[OK] Status updated to UNDER_REVIEW in Google Sheet ledger." -ForegroundColor Yellow
         Start-Sleep -Seconds 2
     }
@@ -286,8 +317,7 @@ foreach ($item in $pendingItems) {
             submittedBy   = $item.submittedBy
             operatorNotes = "Rejected: $reason"
         }
-        $payloadJson = $payloadObj | ConvertTo-Json
-        $res = Invoke-RestMethod -Uri $WebhookUrl -Method Post -Body $payloadJson -ContentType "application/json; charset=utf-8"
+        $res = Invoke-AuthenticatedGasPost -Body $payloadObj
         Write-Host "[OK] Status updated to REJECTED in Google Sheet ledger." -ForegroundColor Red
         Start-Sleep -Seconds 2
     }

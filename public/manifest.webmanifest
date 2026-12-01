@@ -1,8 +1,8 @@
 {
-  "name": "Eye Of Ru AI Concierge",
-  "short_name": "Concierge",
-  "description": "Authorized Client AI Concierge, Inquiries Hub & Staging Queue",
-  "start_url": "/concierge",
+  "name": "Eye Of Ru Enterprises",
+  "short_name": "Eye Of Ru",
+  "description": "Eye Of Ru Enterprises — Digital Venture Studio & Labs",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

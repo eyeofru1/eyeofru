@@ -158,7 +158,7 @@
       incorporation: "State of Florida, USA",
       established: "2026",
       contactEmail: "contact@eyeofruenterprisesllc.com",
-      webhookUrl: "https://script.google.com/macros/s/AKfycbwu1fGsevglqSx7fdStlPsNWvqSu9JBpIqBliwlPnDxdEOCKBkfWRHgzj1e3WDXAaWn/exec",
+      leadEndpoint: "/api/lead",
       ventures: [
         {
           id: "mapgap-pro",
@@ -614,8 +614,10 @@
                 <span class="text-xs font-mono text-slate-300 block font-semibold">Zero-Bot Verification Shield</span>
                 <span class="text-[11px] text-slate-500">Secured via Cloudflare Managed Turnstile</span>
               </div>
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAAC3DH9yL4b-1X1K" data-theme="dark"></div>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGaw2-77PCZk7oQn" data-theme="dark"></div>
             </div>
+
+            <div id="inquiryError" role="alert" aria-live="assertive" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs font-mono"></div>
 
             <button type="submit" id="submitBtn" class="w-full py-4 rounded-xl bg-bronze-500 hover:bg-bronze-400 text-charcoal-950 font-mono font-bold text-xs uppercase tracking-wider shadow-lg hover:shadow-bronze-500/20 transition flex items-center justify-center gap-2">
               <span id="btnText">Request Modernization Review  &rarr; </span>
@@ -659,11 +661,11 @@
         <!-- Entity Branding & NAP -->
         <div class="space-y-4 md:col-span-2">
           <div class="flex items-center gap-3 sm:gap-3.5">
-            <div id="footerEmblem" onclick="handleStealthConciergeTrigger(event)" class="cursor-pointer select-none flex-shrink-0" title="Eye Of Ru Enterprises">
+            <div id="footerEmblem" class="select-none flex-shrink-0" title="Eye Of Ru Enterprises">
               <img src="/assets/eye-of-ru-sigil.png" alt="Eye Of Ru Enterprises Sigil" class="w-8 h-8 sm:w-9 sm:h-9 object-contain pointer-events-none transform hover:scale-105 transition duration-300">
             </div>
             <div class="h-6 w-px bg-charcoal-700/80"></div>
-            <div id="footerBrandText" onclick="handleStealthConciergeTrigger(event)" class="cursor-pointer select-none">
+            <div id="footerBrandText" class="select-none">
               <span class="font-serif text-base font-bold text-slate-100 block">Eye Of Ru Enterprises, LLC</span>
               <span class="text-[10px] font-mono text-bronze-400 uppercase tracking-[0.24em] block">Digital Venture Studio & Labs</span>
             </div>
@@ -702,7 +704,7 @@
       </div>
 
       <div class="pt-8 border-t border-charcoal-800/60 flex items-center justify-center text-center text-xs font-mono text-slate-500">
-        <div id="footerCopyright" onclick="handleStealthConciergeTrigger(event)" class="cursor-pointer select-none" title="Eye Of Ru Enterprises">
+        <div id="footerCopyright" class="select-none" title="Eye Of Ru Enterprises">
           <span id="footerCopyrightSymbol" class="inline-block mr-1">©</span>2026 Eye Of Ru Enterprises, LLC. All Rights Reserved.
         </div>
       </div>
@@ -1111,13 +1113,41 @@
       });
     }
 
-    // Form Submission: Google Apps Script Webhook Pipeline
+    function showInquiryError(message) {
+      const errorBox = document.getElementById('inquiryError');
+      if (!errorBox) return;
+      errorBox.textContent = message;
+      errorBox.classList.remove('hidden');
+    }
+
+    function clearInquiryError() {
+      const errorBox = document.getElementById('inquiryError');
+      if (!errorBox) return;
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    // Form Submission: Server-Side Turnstile Verification & Lead Proxy (/api/lead)
     async function handleInquirySubmit(e) {
       e.preventDefault();
-      
+      clearInquiryError();
+
+      const form = e.target;
       const submitBtn = document.getElementById('submitBtn');
       const btnText = document.getElementById('btnText');
       const btnSpinner = document.getElementById('btnSpinner');
+
+      const formData = new FormData(form);
+      const turnstileToken = String(
+        formData.get('cf-turnstile-response') ||
+        (window.turnstile && typeof window.turnstile.getResponse === 'function' ? window.turnstile.getResponse() : '') ||
+        ''
+      ).trim();
+
+      if (!turnstileToken) {
+        showInquiryError("Please complete the Cloudflare verification check before submitting.");
+        return;
+      }
 
       btnText.textContent = "Submitting Request...";
       btnSpinner.classList.remove('hidden');
@@ -1129,62 +1159,48 @@
       const phone = (document.getElementById('phone').value || '').trim();
       const scope = (document.getElementById('scope').value || '').trim();
       const message = (document.getElementById('message').value || '').trim();
-      const subject = (entity ? entity + ' — ' : '') + (scope || 'Modernization Review Request');
-      const timestamp = new Date().toISOString();
 
       const payload = {
-        action: "SUBMIT_LEAD",
-        clientName: "Eye Of Ru Enterprises",
-        clientId: "eye-of-ru-enterprises",
-        timestamp: timestamp,
-        fullName: fullName,
+        fullName,
         name: fullName,
-        email: email,
-        phone: phone,
-        entity: entity,
-        scope: scope,
-        subject: subject,
-        message: message,
-        turnstileVerified: true
+        email,
+        phone,
+        entity,
+        scope,
+        message,
+        turnstileToken
       };
 
-      // Instantly record to shared local inquiries buffer for Concierge synchronization
       try {
-        const localLeads = JSON.parse(localStorage.getItem('eyeofru_inquiries') || '[]');
-        localLeads.push({
-          rowIndex: Date.now(),
-          timestamp: timestamp,
-          fullName: fullName,
-          email: email,
-          phone: phone,
-          subject: subject,
-          message: message,
-          status: 'New Lead'
-        });
-        localStorage.setItem('eyeofru_inquiries', JSON.stringify(localLeads));
-      } catch (storageErr) {
-        console.warn("Local storage cache notice:", storageErr);
-      }
-
-      try {
-        // Asynchronous post to Master Google Apps Script Webhook
-        await fetch(window.STUDIO_CONFIG.webhookUrl, {
+        const endpoint = (window.STUDIO_CONFIG && window.STUDIO_CONFIG.leadEndpoint) || '/api/lead';
+        const resp = await fetch(endpoint, {
           method: 'POST',
-          mode: 'no-cors',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(payload)
         });
 
-        // Show confirmation view and center in viewport
+        const result = await resp.json().catch(() => null);
+        if (!resp.ok || !result || result.status !== 'SUCCESS') {
+          const msg = (result && result.message)
+            ? result.message
+            : "Unable to submit your request right now. Please retry or email contact@eyeofruenterprisesllc.com.";
+          showInquiryError(msg);
+          if (window.turnstile && typeof window.turnstile.reset === 'function') {
+            window.turnstile.reset();
+          }
+          return;
+        }
+
         showConfirmationScreen();
-      } catch (err) {
-        console.error("Webhook transmission error:", err);
-        // Fallback graceful success
-        showConfirmationScreen();
+      } catch (_err) {
+        showInquiryError("Network error while submitting your inquiry. Please check your connection and try again.");
+        if (window.turnstile && typeof window.turnstile.reset === 'function') {
+          window.turnstile.reset();
+        }
       } finally {
-        btnText.textContent = "Request Modernization Review  &rarr; ";
+        btnText.textContent = "Request Modernization Review →";
         btnSpinner.classList.add('hidden');
         submitBtn.disabled = false;
       }
@@ -1193,7 +1209,11 @@
     function resetInquiryForm() {
       const form = document.getElementById('inquiryForm');
       const confirmation = document.getElementById('inquiryConfirmation');
+      clearInquiryError();
       if (form) form.reset();
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        window.turnstile.reset();
+      }
       if (confirmation) confirmation.classList.add('hidden');
       if (form) {
         form.classList.remove('hidden');
@@ -1204,34 +1224,6 @@
         });
       }
     }
-
-    // Stealth Operator Trigger: Client-only direct access for authorized leadership
-    // (Triple-click on footer emblem, brand text, or copyright notice + Ctrl+Shift+C)
-    let stealthClickCount = 0;
-    let stealthClickTimeout = null;
-
-    function handleStealthConciergeTrigger(e) {
-      stealthClickCount++;
-      clearTimeout(stealthClickTimeout);
-
-      if (stealthClickCount >= 3 || (e && e.detail >= 3)) {
-        if (e && e.preventDefault) e.preventDefault();
-        stealthClickCount = 0;
-        window.location.href = '/concierge';
-        return;
-      }
-
-      stealthClickTimeout = setTimeout(() => {
-        stealthClickCount = 0;
-      }, 1500);
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
-        e.preventDefault();
-        window.location.href = '/concierge';
-      }
-    });
   </script>
 
   <!-- FLOATING BACK TO TOP BUTTON -->
