@@ -297,3 +297,31 @@ html.light [class*="bg-indigo-950"] {
   color: #3730a3 !important;
 }
 html.light .text-indigo-300 { color: #3730a3 !important; }
+
+/* Native Modal Dialog: Scroll Containment & Light-Dismiss Styling */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(6, 8, 12, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+dialog.legal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html.light dialog.legal-dialog {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+}
+
+html.light dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.55);
+}
