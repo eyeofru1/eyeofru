@@ -154,6 +154,7 @@ function doPost(e) {
       var fullName = String(data.fullName || data.name || "Anonymous").slice(0, 150);
       var email = String(data.email || "").trim().slice(0, 254);
       var phone = String(data.phone || "").trim().slice(0, 40);
+      var scope = String(data.scope || "Comprehensive Modernization Review").trim().slice(0, 150);
       var subject = String(data.subject || "General Inquiry").slice(0, 200);
       var message = String(data.message || "").slice(0, 5000);
       var turnstile = "VERIFIED";
@@ -199,13 +200,15 @@ function doPost(e) {
         "</div>";
 
       var emailResult = sendAgencyEmail(notifyEmail, email, leadSubject, leadHtml);
+      var confirmResult = sendSubmitterInquiryConfirmation(email, fullName, scope);
 
       return jsonResponse({
         status: "SUCCESS",
         action: "SUBMIT_LEAD",
         clientName: clientName,
         leadLogged: true,
-        emailSent: emailResult.success
+        emailSent: emailResult.success,
+        confirmationSent: confirmResult.success
       });
     }
 
@@ -726,9 +729,10 @@ function doPost(e) {
 /**
  * Sends email using GmailApp forcing agency@eyeofruenterprisesllc.com alias
  */
-function sendAgencyEmail(recipient, customerEmail, subject, htmlBody) {
+function sendAgencyEmail(recipient, customerEmail, subject, htmlBody, plainBody) {
   try {
     var targetAlias = "agency@eyeofruenterprisesllc.com";
+    var textFallback = plainBody || "";
 
     // Prevent Gmail spam classification: never set reply-to to reserved dummy/test domains (RFC 2606)
     var safeReplyTo = targetAlias;
@@ -760,7 +764,7 @@ function sendAgencyEmail(recipient, customerEmail, subject, htmlBody) {
     }
 
     try {
-      GmailApp.sendEmail(recipient, subject, "", options);
+      GmailApp.sendEmail(recipient, subject, textFallback, options);
       return { success: true, fromUsed: fromUsed };
     } catch (gErr) {
       // Fallback to MailApp if GmailApp requires extra interactive consent
@@ -768,9 +772,10 @@ function sendAgencyEmail(recipient, customerEmail, subject, htmlBody) {
         MailApp.sendEmail({
           to: recipient,
           subject: subject,
+          body: textFallback,
           htmlBody: htmlBody,
           name: "Eye Of Ru Enterprises",
-          replyTo: customerEmail || recipient
+          replyTo: safeReplyTo
         });
         return { success: true, fromUsed: "MailApp" };
       } catch (mErr) {
@@ -781,6 +786,110 @@ function sendAgencyEmail(recipient, customerEmail, subject, htmlBody) {
   } catch (err) {
     console.warn("sendAgencyEmail general exception:", err);
     return { success: false, error: err.toString(), recipient: recipient };
+  }
+}
+
+/**
+ * Strips URLs, domain-like tokens, and control characters from short display fields
+ * so automated confirmation emails cannot be abused as phishing/spam relays.
+ */
+function sanitizeConfirmationField(value, maxLen, fallback) {
+  var str = String(value || "")
+    .replace(/[\x00-\x1f\x7f]/g, " ")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/www\.\S+/gi, "")
+    .replace(/\b[a-z0-9-]+\.(com|net|org|io|co|ai|dev|app|biz|info|xyz|link|click)\b(\/\S*)?/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!str) return fallback;
+  return str.slice(0, maxLen);
+}
+
+/**
+ * Dispatches branded inquiry confirmation receipt to verified form submitters.
+ * Hardened against header injection, RFC 2606 dummy domains, mail loops,
+ * auto-responder bombing (15-min per-recipient CacheService cooldown), and content relay.
+ */
+function sendSubmitterInquiryConfirmation(submitterEmail, fullName, scope) {
+  try {
+    var cleanEmail = String(submitterEmail || "").trim();
+    var singleEmailRegex = /^[^\s@,\r\n;<>]+@[^\s@,\r\n;<>]+\.[^\s@,\r\n;<>]{2,}$/;
+    if (!cleanEmail || cleanEmail.length > 254 || !singleEmailRegex.test(cleanEmail)) {
+      return { success: false, reason: "invalid_email" };
+    }
+
+    var lowerEmail = cleanEmail.toLowerCase();
+    var domain = lowerEmail.split("@")[1] || "";
+    if (
+      lowerEmail === AGENCY_EMAIL.toLowerCase() ||
+      lowerEmail === "contact@eyeofruenterprisesllc.com" ||
+      domain === "example.com" ||
+      domain === "example.org" ||
+      domain === "example.net" ||
+      domain === "test.com" ||
+      domain === "localhost" ||
+      /\.(invalid|example|test|localhost)$/.test(domain)
+    ) {
+      return { success: false, skipped: true, reason: "reserved_or_internal_address" };
+    }
+
+    // 15-minute per-recipient cooldown to prevent email-bombing abuse
+    var cache = null;
+    var cacheKey = "";
+    try {
+      var digestBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, lowerEmail);
+      var hex = digestBytes.map(function (b) {
+        var u = b < 0 ? b + 256 : b;
+        return (u < 16 ? "0" : "") + u.toString(16);
+      }).join("");
+      cacheKey = "lead_confirm_" + hex.slice(0, 40);
+      cache = CacheService.getScriptCache();
+      if (cache && cache.get(cacheKey)) {
+        return { success: false, skipped: true, reason: "cooldown_active" };
+      }
+    } catch (cErr) {
+      // Non-fatal if CacheService is momentarily unavailable
+    }
+
+    var rawGreeting = sanitizeConfirmationField(fullName, 60, "");
+    var greetingName = (!rawGreeting || rawGreeting.toLowerCase() === "anonymous") ? "there" : rawGreeting;
+    var cleanScope = sanitizeConfirmationField(scope, 100, "Comprehensive Modernization Review");
+
+    var safeGreeting = escapeHtml(greetingName);
+    var safeScope = escapeHtml(cleanScope);
+
+    var confirmSubject = "We received your inquiry — Eye Of Ru Enterprises";
+    var plainText =
+      "Hello " + greetingName + ",\n\n" +
+      "Thank you for reaching out to Eye Of Ru Enterprises, LLC. We have received your request regarding \"" + cleanScope + "\" and routed it to our studio team for review.\n\n" +
+      "A principal will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at contact@eyeofruenterprisesllc.com.\n\n" +
+      "--\n" +
+      "Eye Of Ru Enterprises, LLC · 1633 Future Way #111, Kissimmee, FL 34747\n" +
+      "If you did not submit this inquiry on eyeofruenterprisesllc.com, you may safely disregard this message.";
+
+    var confirmHtml =
+      "<div style='font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;max-width:600px;margin:auto;padding:24px;background:#0d0f12;color:#e2e8f0;border-radius:12px;border:1px solid #c89b4e;'>" +
+        "<div style='border-bottom:1px solid #232b38;padding-bottom:12px;margin-bottom:18px;'>" +
+          "<span style='color:#c89b4e;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1.2px;font-family:monospace;'>Eye Of Ru Enterprises &middot; Inquiry Confirmation</span>" +
+        "</div>" +
+        "<h2 style='color:#f8fafc;font-size:19px;margin:0 0 14px 0;'>Thank You &mdash; Your Inquiry Has Been Logged</h2>" +
+        "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 12px 0;'>Hello " + safeGreeting + ",</p>" +
+        "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 12px 0;'>Thank you for reaching out to Eye Of Ru Enterprises, LLC. We have received your request regarding <strong style='color:#f8fafc;'>&ldquo;" + safeScope + "&rdquo;</strong> and routed it to our studio team for review.</p>" +
+        "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 18px 0;'>A principal will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at <a href='mailto:contact@eyeofruenterprisesllc.com' style='color:#c89b4e;text-decoration:none;'>contact@eyeofruenterprisesllc.com</a>.</p>" +
+        "<div style='margin-top:20px;padding-top:14px;border-top:1px solid #232b38;font-size:11px;color:#64748b;line-height:1.5;'>" +
+          "<p style='margin:0 0 4px 0;color:#94a3b8;'>Eye Of Ru Enterprises, LLC &middot; 1633 Future Way #111, Kissimmee, FL 34747</p>" +
+          "<p style='margin:0;'>If you did not submit this inquiry on eyeofruenterprisesllc.com, you may safely disregard this message.</p>" +
+        "</div>" +
+      "</div>";
+
+    var sendResult = sendAgencyEmail(cleanEmail, "contact@eyeofruenterprisesllc.com", confirmSubject, confirmHtml, plainText);
+    if (sendResult.success && cache && cacheKey) {
+      try { cache.put(cacheKey, "1", 900); } catch (_pErr) {}
+    }
+    return sendResult;
+  } catch (err) {
+    console.warn("sendSubmitterInquiryConfirmation exception:", err);
+    return { success: false, error: err.toString() };
   }
 }
 
@@ -1149,6 +1258,90 @@ function archiveOldRecords(clientFolders, clientName) {
     archivedStagingCount: archivedStagingCount,
     cutoffDate: cutoff.toISOString()
   };
+}
+
+/**
+ * Data Retention: 24-month purge of expired inquiry records (Privacy Policy Section 2.3).
+ * Scoped strictly to RETENTION_PURGE_CLIENTS so other client tenants are never affected.
+ * Deletes rows whose submission Timestamp is older than LEAD_RETENTION_MONTHS from:
+ *   - Archive_Leads (all rows)
+ *   - Leads (all rows except status 'Qualified', which may reflect an active client relationship)
+ * Run installRetentionTrigger() once from the Apps Script editor to schedule monthly execution.
+ */
+var LEAD_RETENTION_MONTHS = 24;
+var RETENTION_PURGE_CLIENTS = ["Eye Of Ru Enterprises"];
+
+function runMonthlyRetentionMaintenance() {
+  var results = [];
+  for (var i = 0; i < RETENTION_PURGE_CLIENTS.length; i++) {
+    var clientName = sanitizeName(RETENTION_PURGE_CLIENTS[i]);
+    var clientFolders = getClientFolderTree(clientName);
+    var archiveResult = archiveOldRecords(clientFolders, clientName);
+    var purgeResult = purgeExpiredLeads(clientFolders, clientName);
+    results.push({
+      clientName: clientName,
+      archivedLeadsCount: archiveResult.archivedLeadsCount,
+      purgedLeadsCount: purgeResult.purgedCount,
+      cutoffDate: purgeResult.cutoffDate
+    });
+  }
+  Logger.log("Retention maintenance: " + JSON.stringify(results));
+  return results;
+}
+
+function purgeExpiredLeads(clientFolders, clientName) {
+  var ss = getOrCreateClientSheet(clientFolders, clientName).ss;
+  var cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - LEAD_RETENTION_MONTHS);
+
+  var purged = 0;
+  purged += purgeRowsOlderThan(ss.getSheetByName("Archive_Leads"), cutoff, function () { return true; });
+  purged += purgeRowsOlderThan(ss.getSheetByName("Leads"), cutoff, function (row) {
+    return String(row[6] || "").trim().toLowerCase() !== "qualified";
+  });
+
+  return {
+    status: "SUCCESS",
+    clientName: clientName,
+    purgedCount: purged,
+    cutoffDate: cutoff.toISOString()
+  };
+}
+
+function purgeRowsOlderThan(sheet, cutoff, shouldPurge) {
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+  var values = sheet.getDataRange().getValues();
+  var rowsToDelete = [];
+
+  for (var r = 1; r < values.length; r++) {
+    var cell = values[r][0];
+    var rowDate = cell instanceof Date ? cell : (cell ? new Date(cell) : null);
+    if (rowDate && !isNaN(rowDate.getTime()) && rowDate < cutoff && shouldPurge(values[r])) {
+      rowsToDelete.push(r + 1);
+    }
+  }
+
+  // Descending-order deletion keeps remaining row indices stable
+  for (var k = rowsToDelete.length - 1; k >= 0; k--) {
+    sheet.deleteRow(rowsToDelete[k]);
+  }
+  if (rowsToDelete.length > 0) SpreadsheetApp.flush();
+  return rowsToDelete.length;
+}
+
+/**
+ * One-time setup: schedules runMonthlyRetentionMaintenance on the 1st of each month (~3 AM ET).
+ * Safe to re-run; replaces any existing retention trigger instead of duplicating it.
+ */
+function installRetentionTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var t = 0; t < triggers.length; t++) {
+    if (triggers[t].getHandlerFunction() === "runMonthlyRetentionMaintenance") {
+      ScriptApp.deleteTrigger(triggers[t]);
+    }
+  }
+  ScriptApp.newTrigger("runMonthlyRetentionMaintenance").timeBased().onMonthDay(1).atHour(3).create();
+  Logger.log("Monthly retention trigger installed.");
 }
 
 /**

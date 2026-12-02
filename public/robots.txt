@@ -4,4 +4,4 @@ Disallow: /concierge
 Disallow: /concierge.html
 Disallow: /api/
 
-Sitemap: https://eyeofruenterprisesllc.pages.dev/sitemap.xml
+Sitemap: https://eyeofruenterprisesllc.com/sitemap.xml
