@@ -4,9 +4,9 @@
  * SECURITY ARCHITECTURE:
  * - Standalone PRIVATE script (no Web App deployed — zero external HTTP surface).
  * - Preserves least-privilege `gmail.send`-only scope on the public ingestion webhook.
- * - Moves `[NEW LEAD]` alerts and `We received your inquiry` confirmation receipts
- *   older than 700 days (~23 months) to Gmail Trash on the 1st of each month, so
- *   Gmail's 30-day Trash auto-purge permanently deletes them at 730 days (24 months)
+ * - Moves `[New Inquiry]` (and legacy `[NEW LEAD]`) alerts and `We received your inquiry`
+ *   confirmation receipts older than 700 days (~23 months) to Gmail Trash on the 1st of each
+ *   month, so Gmail's 30-day Trash auto-purge permanently deletes them at 730 days (24 months)
  *   in accordance with Privacy Policy Section 2.3.
  * - Any thread labeled `Active-Client` is excluded so active client engagement
  *   correspondence is preserved per Privacy Policy Section 2.3.
@@ -14,7 +14,7 @@
 
 var EXEMPT_LABEL_NAME = "Active-Client";
 var RETENTION_SEARCH_QUERY =
-  'in:anywhere -in:trash -label:Active-Client subject:("[NEW LEAD]" OR "We received your inquiry") older_than:700d';
+  'in:anywhere -in:trash -label:Active-Client subject:("[New Inquiry]" OR "[NEW LEAD]" OR "We received your inquiry") older_than:700d';
 
 /**
  * Monthly scheduled handler: moves expired non-client inquiry threads to Trash in 100-thread batches.

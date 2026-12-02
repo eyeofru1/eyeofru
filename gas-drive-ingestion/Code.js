@@ -180,7 +180,7 @@ function doPost(e) {
       var safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
       var safePhoneHref = phone.replace(/[^0-9+\-().\s]/g, "");
 
-      var leadSubject = "[NEW LEAD] " + fullName.replace(/[\r\n]/g, " ") + " (" + clientName + ")";
+      var leadSubject = "[New Inquiry] " + fullName.replace(/[\r\n]/g, " ") + " (" + clientName + ")";
       var leadHtml = "<div style='font-family:sans-serif;max-width:600px;margin:auto;padding:24px;background:#0d0f12;color:#e2e8f0;border-radius:12px;border:1px solid #c89b4e;'>" +
         "<h2 style='color:#c89b4e;margin-top:0;font-size:20px;'>New Website Inquiry Received</h2>" +
         "<p style='color:#94a3b8;font-size:13px;'>The following lead was submitted through the " + safeClientName + " website:</p>" +
@@ -862,7 +862,7 @@ function sendSubmitterInquiryConfirmation(submitterEmail, fullName, scope) {
     var plainText =
       "Hello " + greetingName + ",\n\n" +
       "Thank you for reaching out to Eye Of Ru Enterprises, LLC. We have received your request regarding \"" + cleanScope + "\" and routed it to our studio team for review.\n\n" +
-      "A principal will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at contact@eyeofruenterprisesllc.com.\n\n" +
+      "We will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at contact@eyeofruenterprisesllc.com.\n\n" +
       "--\n" +
       "Eye Of Ru Enterprises, LLC · 1633 Future Way #111, Kissimmee, FL 34747\n" +
       "If you did not submit this inquiry on eyeofruenterprisesllc.com, you may safely disregard this message.";
@@ -875,7 +875,7 @@ function sendSubmitterInquiryConfirmation(submitterEmail, fullName, scope) {
         "<h2 style='color:#f8fafc;font-size:19px;margin:0 0 14px 0;'>Thank You &mdash; Your Inquiry Has Been Logged</h2>" +
         "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 12px 0;'>Hello " + safeGreeting + ",</p>" +
         "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 12px 0;'>Thank you for reaching out to Eye Of Ru Enterprises, LLC. We have received your request regarding <strong style='color:#f8fafc;'>&ldquo;" + safeScope + "&rdquo;</strong> and routed it to our studio team for review.</p>" +
-        "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 18px 0;'>A principal will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at <a href='mailto:contact@eyeofruenterprisesllc.com' style='color:#c89b4e;text-decoration:none;'>contact@eyeofruenterprisesllc.com</a>.</p>" +
+        "<p style='color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 18px 0;'>We will review your submission and follow up directly if there is a strong operational fit. If you need to share time-sensitive context, you may reply directly to this email at <a href='mailto:contact@eyeofruenterprisesllc.com' style='color:#c89b4e;text-decoration:none;'>contact@eyeofruenterprisesllc.com</a>.</p>" +
         "<div style='margin-top:20px;padding-top:14px;border-top:1px solid #232b38;font-size:11px;color:#64748b;line-height:1.5;'>" +
           "<p style='margin:0 0 4px 0;color:#94a3b8;'>Eye Of Ru Enterprises, LLC &middot; 1633 Future Way #111, Kissimmee, FL 34747</p>" +
           "<p style='margin:0;'>If you did not submit this inquiry on eyeofruenterprisesllc.com, you may safely disregard this message.</p>" +
