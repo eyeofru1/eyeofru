@@ -18,7 +18,10 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        concierge: resolve(__dirname, 'concierge.html')
+        concierge: resolve(__dirname, 'concierge.html'),
+        privacy: resolve(__dirname, 'privacy.html'),
+        terms: resolve(__dirname, 'terms.html'),
+        accessibility: resolve(__dirname, 'accessibility.html')
       }
     }
   }

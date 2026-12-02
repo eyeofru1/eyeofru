@@ -2,8 +2,7 @@
 export default {
   darkMode: 'class',
   content: [
-    "./index.html",
-    "./concierge.html",
+    "./*.html",
     "./src/**/*.{js,ts,jsx,tsx,html}"
   ],
   theme: {
@@ -29,9 +28,9 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['Syne', 'Cinzel', 'Playfair Display', 'serif'],
-        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+        serif: ['Syne Variable', 'Syne', 'Cinzel', 'Playfair Display', 'serif'],
+        sans: ['Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'monospace']
       },
       boxShadow: {
         'bronze-glow': '0 0 25px -5px rgba(200, 155, 78, 0.25)',

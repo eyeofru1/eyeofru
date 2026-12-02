@@ -33,10 +33,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
   <link rel="manifest" href="/manifest.webmanifest?v=2">
 
-  <!-- Typography Preconnect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Self-Hosted Variable Fonts (Zero External Font CDNs) -->
+  <script type="module" src="/src/fonts.js"></script>
 
   <!-- Cloudflare Turnstile Script -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -88,8 +86,8 @@
         "name": "Eye Of Ru Enterprises, LLC",
         "legalName": "Eye Of Ru Enterprises, LLC",
         "url": "https://eyeofruenterprisesllc.pages.dev/",
-        "logo": "https://eyeofruenterprisesllc.pages.dev/assets/logo.png",
-        "image": "https://eyeofruenterprisesllc.pages.dev/assets/logo.png",
+        "logo": "https://eyeofruenterprisesllc.pages.dev/assets/eye-of-ru-sigil.png",
+        "image": "https://eyeofruenterprisesllc.pages.dev/assets/eye-of-ru-sigil.png",
         "description": "Private digital venture studio and software engineering laboratory building ultra-fast web systems, spatial intelligence tools, and modern software engines for established businesses.",
         "email": "contact@eyeofruenterprisesllc.com",
         "priceRange": "$$$",
@@ -118,8 +116,6 @@
           }
         ],
         "sameAs": [
-          "https://github.com/eyeofru",
-          "https://linkedin.com/company/eye-of-ru-enterprises",
           "https://mapgappro.com/"
         ]
       },
@@ -178,11 +174,11 @@
           category: "Web Infrastructure & Performance",
           status: "In Beta",
           statusColor: "amber",
-          summary: "Ultra-Fast Edge Web Architecture: Clean, lightweight digital foundation delivering sub-second page loads and 99+ Core Web Vitals globally with effortless reliability.",
+          summary: "Ultra-Fast Edge Web Architecture: Lightweight static web foundation engineered for fast global page loads, strong Core Web Vitals, and minimal server maintenance.",
           detailedDescription: "A refined web architecture engineered for speed, stability, and longevity. Delivers instantaneous page loads across global networks with automated asset optimization, clean structured search data, and zero server maintenance headaches.",
           stack: ["Cloudflare Edge", "Tailwind CSS", "Semantic HTML5", "Web3Forms API", "Squoosh WebP"],
           url: null,
-          stats: "99+ Mobile PSI Score"
+          stats: "Static Edge Performance"
         },
         {
           id: "agentic-ops-pipeline",
@@ -245,37 +241,14 @@
           stats: "Proprietary R&D"
         }
       ],
-      dispatches: [
-        {
-          id: "dispatch-041",
-          tag: "DISPATCH 041 // ARCHITECTURE",
-          date: "Q4 2026",
-          title: "The Speed Advantage: Why Modern Edge Architecture Outperforms Legacy Web Stacks",
-          summary: "How forward-thinking enterprises eliminate digital friction and slow load times by deploying modern edge-native web systems that deliver instant global performance.",
-          content: "Conventional web infrastructure relies on sluggish centralized servers and heavy plugins that slow down page loads and frustrate users. By deploying streamlined, edge-distributed web architecture, businesses achieve sub-second global load times, rock-solid security, and a superior customer conversion experience."
-        },
-        {
-          id: "dispatch-040",
-          tag: "DISPATCH 040 // SPATIAL AI",
-          date: "Q3 2026",
-          title: "Mastering Local Reach: Real-Time Map Intelligence with MapGap Pro",
-          summary: "Uncovering why local search visibility drops off blocks away from your storefront, and how real-time map diagnostics help businesses capture lost territory.",
-          content: "Local search visibility is intensely competitive. A thriving business ranking first right at its front door often vanishes from the top results just one mile away. MapGap Pro pinpoints these invisible drop-offs in seconds, giving business owners a clear, visual roadmap to dominate their local market."
-        },
-        {
-          id: "dispatch-039",
-          tag: "DISPATCH 039 // AGENTIC OPS",
-          date: "Q3 2026",
-          title: "Reliable Automation: How Intelligent Workflows Eliminate Operational Friction",
-          summary: "Designing disciplined automated pipelines that handle repetitive digital maintenance and data workflows without introducing errors.",
-          content: "Automation brings immense leverage when designed with precision. Our autonomous ops architecture applies strict verification checkpoints to ensure routine updates, data synchronization, and system tests execute reliably without requiring constant human oversight."
-        }
-      ]
+      dispatches: []
     };
   </script>
 </head>
 
 <body class="bg-charcoal-900 text-slate-300 font-sans antialiased selection:bg-bronze-500 selection:text-charcoal-950 bg-mesh-glow min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-bronze-500 focus:text-charcoal-950 focus:font-mono focus:text-xs focus:font-bold focus:shadow-lg">Skip to main content</a>
 
   <!-- HEADER NAVIGATION -->
   <header class="fixed top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-charcoal-900/90 border-b border-slate-200 dark:border-charcoal-800/80 transition-colors duration-200 w-full">
@@ -290,7 +263,7 @@
         </div>
 
         <!-- Architectural Vertical Plinth Divider -->
-        <div class="h-6 sm:h-7 w-px bg-slate-300 dark:bg-charcoal-700/80 transition-colors"></div>
+        <div class="h-6 sm:h-7 w-px bg-slate-300 dark:bg-charcoal-700/80 transition-colors" aria-hidden="true"></div>
 
         <!-- Structured Entity Wordmark -->
         <div>
@@ -304,7 +277,7 @@
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide uppercase text-slate-600 dark:text-slate-400">
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide uppercase text-slate-600 dark:text-slate-400">
         <a href="#thesis" class="hover:text-amber-800 dark:hover:text-bronze-300 transition duration-200">Thesis</a>
         <a href="#ventures" class="hover:text-amber-800 dark:hover:text-bronze-300 transition duration-200">Portfolio Ventures</a>
         <a href="#disciplines" class="hover:text-amber-800 dark:hover:text-bronze-300 transition duration-200">Disciplines</a>
@@ -314,13 +287,13 @@
       <!-- Executive Action & Theme Switcher -->
       <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
         <!-- Sun/Moon Theme Toggle Button -->
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 sm:p-2.5 rounded-lg border border-slate-300 dark:border-charcoal-700 bg-slate-100 dark:bg-charcoal-850 hover:border-amber-600 dark:hover:border-bronze-500/50 text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-bronze-400 transition" aria-label="Toggle Dark and Light Mode">
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="p-2 sm:p-2.5 rounded-lg border border-slate-300 dark:border-charcoal-700 bg-slate-100 dark:bg-charcoal-850 hover:border-amber-600 dark:hover:border-bronze-500/50 text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-bronze-400 transition" aria-label="Toggle Dark and Light Mode">
           <!-- Sun Icon (shown in dark mode) -->
-          <svg id="sunIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg id="sunIcon" aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
           </svg>
           <!-- Moon Icon (shown in light mode) -->
-          <svg id="moonIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg id="moonIcon" aria-hidden="true" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
           </svg>
         </button>
@@ -331,8 +304,8 @@
         </a>
 
         <!-- Mobile Menu Hamburger Button -->
-        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg border border-slate-300 dark:border-charcoal-700 bg-slate-100 dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" aria-label="Open Mobile Menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden p-2 rounded-lg border border-slate-300 dark:border-charcoal-700 bg-slate-100 dark:bg-charcoal-850 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" aria-label="Toggle Mobile Menu">
+          <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
         </button>
@@ -341,16 +314,16 @@
     </div>
 
     <!-- Mobile Drawer -->
-    <div id="mobileMenu" class="hidden md:hidden border-b border-slate-200 dark:border-charcoal-800 bg-white/98 dark:bg-charcoal-900/95 shadow-xl px-4 pt-2 pb-6 space-y-3">
+    <nav id="mobileMenu" aria-label="Mobile Navigation" class="hidden md:hidden border-b border-slate-200 dark:border-charcoal-800 bg-white/98 dark:bg-charcoal-900/95 shadow-xl px-4 pt-2 pb-6 space-y-3">
       <a href="#thesis" onclick="toggleMobileMenu()" class="block text-sm text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-bronze-400 py-2">Studio Thesis</a>
       <a href="#ventures" onclick="toggleMobileMenu()" class="block text-sm text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-bronze-400 py-2">Portfolio Ventures</a>
       <a href="#disciplines" onclick="toggleMobileMenu()" class="block text-sm text-slate-700 dark:text-slate-300 hover:text-amber-800 dark:hover:text-bronze-400 py-2">Disciplines</a>
       <a href="#contact" onclick="toggleMobileMenu()" class="block text-center mt-3 py-2.5 rounded-lg bg-amber-800 hover:bg-amber-700 dark:bg-bronze-600 dark:hover:bg-bronze-500 text-white dark:text-charcoal-950 font-bold text-xs uppercase tracking-wider transition">Request Modernization Review</a>
-    </div>
+    </nav>
   </header>
 
   <!-- MAIN VIEWPORT -->
-  <main class="flex-grow pt-16 sm:pt-20">
+  <main id="main-content" tabindex="-1" class="flex-grow pt-16 sm:pt-20 focus:outline-none">
 
     <!-- HERO SECTION -->
     <section class="relative pt-10 pb-16 sm:pt-20 sm:pb-24 md:pt-28 md:pb-36 overflow-hidden border-b border-charcoal-800/60">
@@ -388,20 +361,20 @@
         <!-- Telemetry Metrics Strip -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 max-w-4xl mx-auto pt-6 sm:pt-8 border-t border-charcoal-800/80">
           <div class="p-3 sm:p-4 rounded-xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300">
-            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">100%</span>
-            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Sub-Second Delivery</span>
+            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">Edge</span>
+            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Static-First Delivery</span>
           </div>
           <div class="p-3 sm:p-4 rounded-xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300">
-            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">&lt;15ms</span>
-            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Global Edge Response</span>
+            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">Global</span>
+            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Cloudflare Edge CDN</span>
           </div>
           <div class="p-3 sm:p-4 rounded-xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300">
-            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">99+</span>
-            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Core Performance Rating</span>
+            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">95+ Target</span>
+            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Core Web Vitals</span>
           </div>
           <div class="p-3 sm:p-4 rounded-xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300">
-            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">24/7</span>
-            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Reliable System Uptime</span>
+            <span class="block font-mono text-lg sm:text-2xl font-bold text-slate-100">Zero-DB</span>
+            <span class="text-[9px] sm:text-[10px] font-mono text-emerald-400 uppercase tracking-wider block mt-0.5">Static Edge Architecture</span>
           </div>
         </div>
 
@@ -462,11 +435,11 @@
           </div>
 
           <!-- Venture Status Filters -->
-          <div class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/70 dark:bg-charcoal-850 border border-slate-300 dark:border-charcoal-800 overflow-x-auto">
-            <button onclick="filterVentures('All')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="All">All (7)</button>
-            <button onclick="filterVentures('Live')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="Live">Live Assets (1)</button>
-            <button onclick="filterVentures('In Beta')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="In Beta">Active Beta (2)</button>
-            <button onclick="filterVentures('In R&D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="In R&D">In R&D (4)</button>
+          <div role="group" aria-label="Filter portfolio ventures by status" class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-200/70 dark:bg-charcoal-850 border border-slate-300 dark:border-charcoal-800 overflow-x-auto">
+            <button type="button" aria-pressed="true" onclick="filterVentures('All')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="All">All (7)</button>
+            <button type="button" aria-pressed="false" onclick="filterVentures('Live')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="Live">Live Assets (1)</button>
+            <button type="button" aria-pressed="false" onclick="filterVentures('In Beta')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="In Beta">Active Beta (2)</button>
+            <button type="button" aria-pressed="false" onclick="filterVentures('In R&D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition" data-filter="In R&D">In R&D (4)</button>
           </div>
         </div>
 
@@ -571,29 +544,29 @@
               
               <div>
                 <label for="name" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Full Name *</label>
-                <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your Full Name" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-bronze-500 text-sm">
+                <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your Full Name" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm">
               </div>
 
               <div>
                 <label for="email" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Business Email *</label>
-                <input type="email" id="email" name="email" required autocomplete="email" placeholder="contact@organization.com" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-bronze-500 text-sm">
+                <input type="email" id="email" name="email" required autocomplete="email" placeholder="contact@organization.com" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm">
               </div>
 
               <div>
                 <label for="entity" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Company / Organization *</label>
-                <input type="text" id="entity" name="entity" required autocomplete="organization" placeholder="Your Business or Firm" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-bronze-500 text-sm">
+                <input type="text" id="entity" name="entity" required autocomplete="organization" placeholder="Your Business or Firm" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm">
               </div>
 
               <div>
                 <label for="phone" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Direct Phone</label>
-                <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="Phone Number (Optional)" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-bronze-500 text-sm">
+                <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="Phone Number (Optional)" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm">
               </div>
 
             </div>
 
             <div>
               <label for="scope" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Primary Interest / Scope</label>
-              <select id="scope" name="scope" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 focus:outline-none focus:border-bronze-500 text-sm">
+              <select id="scope" name="scope" class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm">
                 <option value="Comprehensive Modernization Review">Comprehensive Modernization Review (Recommended)</option>
                 <option value="MapGap Pro: Local Search & Maps Audit">MapGap Pro: Local Search & Google Maps Audit</option>
                 <option value="High-Speed Web Architecture Rebuild">High-Speed Web Architecture Rebuild</option>
@@ -605,16 +578,16 @@
 
             <div>
               <label for="message" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Tell Us About Your Current Setup & Goals *</label>
-              <textarea id="message" name="message" rows="4" required placeholder="Outline your website, current digital setup, or specific areas where you want faster performance and stronger visibility..." class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-bronze-500 text-sm"></textarea>
+              <textarea id="message" name="message" rows="4" required placeholder="Outline your website, current digital setup, or specific areas where you want faster performance and stronger visibility..." class="w-full px-4 py-3 rounded-lg bg-charcoal-900 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-sm"></textarea>
             </div>
 
             <!-- Cloudflare Turnstile Verification Widget -->
             <div class="p-4 rounded-xl bg-charcoal-900 border border-charcoal-800 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div class="text-left">
                 <span class="text-xs font-mono text-slate-300 block font-semibold">Zero-Bot Verification Shield</span>
-                <span class="text-[11px] text-slate-500">Secured via Cloudflare Managed Turnstile</span>
+                <span class="text-[11px] text-slate-400">Secured via Cloudflare Managed Turnstile</span>
               </div>
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGaw2-77PCZk7oQn" data-theme="dark"></div>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGaw2-77PCZk7oQn" data-theme="auto"></div>
             </div>
 
             <div id="inquiryError" role="alert" aria-live="assertive" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs font-mono"></div>
@@ -624,7 +597,11 @@
               <span id="btnSpinner" class="hidden w-4 h-4 border-2 border-charcoal-950 border-t-transparent rounded-full animate-spin"></span>
             </button>
 
-            <div class="text-center pt-2">
+            <p class="text-[11px] font-sans text-slate-400 text-center leading-relaxed max-w-lg mx-auto">
+              By submitting this form, you acknowledge our <a href="/privacy" class="text-bronze-400 hover:underline">Privacy Policy</a> and <a href="/terms" class="text-bronze-400 hover:underline">Terms of Operation</a>. We use your details solely to respond to your inquiry (processed via Cloudflare and Google Workspace) and never sell your data.
+            </p>
+
+            <div class="text-center pt-1">
               <p class="text-xs font-sans text-slate-400 font-light leading-relaxed max-w-lg mx-auto">
                 Every business has a distinct journey. Tell us what you’re looking to solve, build, or modernize—we review every note personally to explore how we can help.
               </p>
@@ -640,7 +617,7 @@
             <p class="text-sm text-slate-400 max-w-md mx-auto">
               Thank you for reaching out. A studio principal will review your digital footprint and connect with you within 24 business hours.
             </p>
-            <button onclick="resetInquiryForm()" class="mt-4 px-6 py-2 rounded-lg bg-charcoal-800 border border-charcoal-700 text-xs font-mono text-slate-300 hover:text-white transition">
+            <button type="button" onclick="resetInquiryForm()" class="mt-4 px-6 py-2 rounded-lg bg-charcoal-800 border border-charcoal-700 text-xs font-mono text-slate-300 hover:text-white transition">
               Submit Another Request
             </button>
           </div>
@@ -672,10 +649,10 @@
           </div>
           
           <div class="space-y-1.5 text-xs font-light max-w-xl">
-            <p class="text-slate-400 leading-relaxed sm:whitespace-nowrap">
+            <p class="text-slate-300 leading-relaxed sm:whitespace-nowrap">
               Replacing digital friction with instant, reliable software engines.
             </p>
-            <p class="text-slate-500 leading-relaxed sm:whitespace-nowrap">
+            <p class="text-slate-400 leading-relaxed sm:whitespace-nowrap">
               Precision-crafted for clarity, speed, and lasting operational scale.
             </p>
           </div>
@@ -695,15 +672,16 @@
         <div class="space-y-3">
           <span class="text-xs font-mono text-slate-300 uppercase tracking-wider block font-semibold">Compliance & Trust</span>
           <ul class="text-xs space-y-2">
-            <li><button onclick="openModal('privacyModal')" class="hover:text-bronze-300 transition text-left">Privacy Policy</button></li>
-            <li><button onclick="openModal('termsModal')" class="hover:text-bronze-300 transition text-left">Terms of Operation</button></li>
-            <li><button onclick="openModal('governanceModal')" class="hover:text-bronze-300 transition text-left">Corporate Disclosures</button></li>
+            <li><a href="/privacy" class="hover:text-bronze-300 transition">Privacy Policy</a></li>
+            <li><a href="/terms" class="hover:text-bronze-300 transition">Terms of Operation</a></li>
+            <li><a href="/accessibility" class="hover:text-bronze-300 transition">Accessibility Statement</a></li>
+            <li><a href="/terms#corporate-disclosures" class="hover:text-bronze-300 transition">Corporate Disclosures</a></li>
           </ul>
         </div>
 
       </div>
 
-      <div class="pt-8 border-t border-charcoal-800/60 flex items-center justify-center text-center text-xs font-mono text-slate-500">
+      <div class="pt-8 border-t border-charcoal-800/60 flex items-center justify-center text-center text-xs font-mono text-slate-400">
         <div id="footerCopyright" class="select-none" title="Eye Of Ru Enterprises">
           <span id="footerCopyrightSymbol" class="inline-block mr-1">©</span>2026 Eye Of Ru Enterprises, LLC. All Rights Reserved.
         </div>
@@ -713,31 +691,31 @@
   </footer>
 
   <!-- FLOATING DEVICE THEME PROMPT TOAST (#deviceThemeToast) -->
-  <div id="deviceThemeToast" class="fixed bottom-6 right-6 z-50 hidden max-w-sm p-4 rounded-xl bg-charcoal-900/95 border border-bronze-500/40 backdrop-blur-md shadow-2xl text-slate-200 text-xs space-y-3">
+  <div id="deviceThemeToast" role="region" aria-label="Theme preference prompt" class="fixed bottom-20 right-6 z-50 hidden max-w-sm p-4 rounded-xl bg-charcoal-900/95 border border-bronze-500/40 backdrop-blur-md shadow-2xl text-slate-200 text-xs space-y-3">
     <div class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-bronze-400"></span>
+        <span aria-hidden="true" class="w-2 h-2 rounded-full bg-bronze-400"></span>
         <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-bronze-400">System Match Detected</span>
       </div>
-      <button onclick="dismissDeviceToast(false)" class="text-slate-500 hover:text-white font-mono">✕</button>
+      <button type="button" onclick="dismissDeviceToast(false)" aria-label="Dismiss theme prompt" class="text-slate-400 hover:text-white font-mono p-1 rounded"><span aria-hidden="true">✕</span></button>
     </div>
     <p class="text-slate-300 leading-relaxed font-light">
       We noticed your device preference is set to Light Theme. Would you like to switch the studio palette?
     </p>
     <div class="flex items-center gap-2 pt-1">
-      <button onclick="switchThemeFromToast('light')" class="px-3 py-1.5 rounded-lg bg-bronze-500 hover:bg-bronze-400 text-charcoal-950 font-mono font-bold text-[11px] uppercase transition">
+      <button type="button" onclick="switchThemeFromToast('light')" class="px-3 py-1.5 rounded-lg bg-bronze-500 hover:bg-bronze-400 text-charcoal-950 font-mono font-bold text-[11px] uppercase transition">
         Switch to Light
       </button>
-      <button onclick="dismissDeviceToast(true)" class="px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-slate-300 font-mono text-[11px] uppercase transition">
+      <button type="button" onclick="dismissDeviceToast(true)" class="px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 text-slate-300 font-mono text-[11px] uppercase transition">
         Keep Dark Default
       </button>
     </div>
   </div>
 
   <!-- MODAL: VENTURE ARCHITECTURE DETAILS -->
-  <div id="ventureDetailModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="ventureDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalVentureTitle" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-2xl w-full p-6 sm:p-8 text-left relative max-h-[90vh] overflow-y-auto">
-      <button onclick="closeModal('ventureDetailModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono">✕</button>
+      <button type="button" onclick="closeModal('ventureDetailModal')" aria-label="Close venture details dialog" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono p-1 rounded"><span aria-hidden="true">✕</span></button>
       
       <div id="modalStatusBadge"></div>
       <h3 id="modalVentureTitle" class="font-serif text-2xl font-bold text-slate-100 mb-1"></h3>
@@ -753,50 +731,12 @@
   </div>
 
   <!-- MODAL: DISPATCH WHITEPAPER READER -->
-  <div id="dispatchModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="dispatchModal" role="dialog" aria-modal="true" aria-labelledby="modalDispatchTitle" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-2xl w-full p-6 sm:p-8 text-left relative max-h-[90vh] overflow-y-auto">
-      <button onclick="closeModal('dispatchModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono">✕</button>
+      <button type="button" onclick="closeModal('dispatchModal')" aria-label="Close article dialog" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono p-1 rounded"><span aria-hidden="true">✕</span></button>
       <span id="modalDispatchTag" class="text-xs font-mono text-bronze-400 block mb-2"></span>
       <h3 id="modalDispatchTitle" class="font-serif text-xl sm:text-2xl font-bold text-slate-100 mb-4 leading-snug"></h3>
       <div id="modalDispatchContent" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-4 font-light border-t border-charcoal-800 pt-4"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: PRIVACY POLICY -->
-  <div id="privacyModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-xl w-full p-6 text-left relative">
-      <button onclick="closeModal('privacyModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono">✕</button>
-      <h3 class="font-serif text-lg font-bold text-slate-100 mb-3">Privacy & Telemetry Protocol</h3>
-      <div class="text-xs text-slate-400 space-y-3 max-h-80 overflow-y-auto pr-2">
-        <p>Eye Of Ru Enterprises, LLC adheres to a strict zero-surveillance architecture. We do not sell, rent, or lease visitor telemetry to third-party ad networks.</p>
-        <p>Information submitted through the executive inquiry transmission is utilized exclusively for direct communication with authorized representatives and is never transferred without consent.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: TERMS OF OPERATION -->
-  <div id="termsModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-xl w-full p-6 text-left relative">
-      <button onclick="closeModal('termsModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono">✕</button>
-      <h3 class="font-serif text-lg font-bold text-slate-100 mb-3">Terms of Operation</h3>
-      <div class="text-xs text-slate-400 space-y-3 max-h-80 overflow-y-auto pr-2">
-        <p>All materials, software designs, trademarks, and architectural concepts displayed on this domain are the intellectual property of Eye Of Ru Enterprises, LLC.</p>
-        <p>Portfolio previews represent proprietary research initiatives and do not constitute an offer of public securities or open solicitation.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CORPORATE GOVERNANCE -->
-  <div id="governanceModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-xl w-full p-6 text-left relative">
-      <button onclick="closeModal('governanceModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-mono">✕</button>
-      <h3 class="font-serif text-lg font-bold text-slate-100 mb-3">Corporate Disclosures</h3>
-      <div class="text-xs text-slate-400 space-y-3 max-h-80 overflow-y-auto pr-2">
-        <p><strong>Legal Entity:</strong> Eye Of Ru Enterprises, LLC</p>
-        <p><strong>Jurisdiction of Formation:</strong> State of Florida, USA</p>
-        <p><strong>Entity Type:</strong> Limited Liability Company</p>
-        <p>Eye Of Ru Enterprises, LLC operates as an independent venture studio and software engineering holding enterprise.</p>
-      </div>
     </div>
   </div>
 
@@ -877,10 +817,14 @@
 
     function toggleMobileMenu() {
       const menu = document.getElementById('mobileMenu');
-      if (menu) menu.classList.toggle('hidden');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (menu) {
+        const isNowHidden = menu.classList.toggle('hidden');
+        if (btn) btn.setAttribute('aria-expanded', isNowHidden ? 'false' : 'true');
+      }
     }
 
-    // Venture Portfolio Grid Rendering
+    // Venture Portfolio Grid Rendering (Keyboard-accessible semantic <article> + stretched <button>)
     function renderVentures() {
       const grid = document.getElementById('ventures-grid');
       if (!grid || !window.STUDIO_CONFIG) return;
@@ -901,21 +845,23 @@
         } else if (v.status === "In Beta" || v.status === "Private Beta") {
           badgeStyle = "bg-amber-950/60 text-amber-400 border-amber-500/40";
         } else if (v.status === "In R&D" || v.status === "In Incubation") {
-          badgeStyle = "bg-charcoal-800 text-bronze-400 border-bronze-500/40";
+          badgeStyle = "bg-charcoal-800 text-bronze-400 border border-bronze-500/40";
         }
 
         return `
-          <div class="group p-8 rounded-2xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300 flex flex-col justify-between cursor-pointer" onclick="openVentureModal('${v.id}')">
+          <article class="relative group p-8 rounded-2xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 focus-within:border-bronze-400 focus-within:ring-2 focus-within:ring-bronze-400 bronze-border-glow transition duration-300 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-3 mb-4">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-semibold border ${badgeStyle}">
                   ${v.status}
                 </span>
-                <span class="text-[11px] font-mono text-slate-500 tracking-wider">${v.stats || ''}</span>
+                <span class="text-[11px] font-mono text-slate-400 tracking-wider">${v.stats || ''}</span>
               </div>
 
               <h3 class="font-serif text-xl font-bold text-slate-100 group-hover:text-bronze-300 transition duration-200 mb-1">
-                ${v.title}
+                <button type="button" onclick="openVentureModal('${v.id}')" class="text-left focus:outline-none after:content-[''] after:absolute after:inset-0">
+                  ${v.title}
+                </button>
               </h3>
               <span class="text-xs font-mono text-bronze-400/90 block mb-4">${v.category}</span>
               <p class="text-xs sm:text-sm text-slate-400 leading-relaxed font-light mb-6">
@@ -924,9 +870,9 @@
             </div>
 
             <div class="pt-4 border-t border-charcoal-800/80">
-              <span class="text-xs font-mono text-bronze-400 group-hover:text-bronze-300 transition block text-right">More  &rarr; </span>
+              <span aria-hidden="true" class="text-xs font-mono text-bronze-400 group-hover:text-bronze-300 transition block text-right">More  &rarr; </span>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
@@ -934,11 +880,9 @@
     function filterVentures(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.getAttribute('data-filter') === filter) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+        const isActive = btn.getAttribute('data-filter') === filter;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
       renderVentures();
     }
@@ -969,7 +913,7 @@
       } else if (v.status === "Private Beta") {
         linkContainer.innerHTML = `<span class="text-xs font-mono text-amber-400/90 italic">Closed Private Beta Testing</span>`;
       } else {
-        linkContainer.innerHTML = `<span class="text-xs font-mono text-slate-500 italic">Proprietary In-House R&D</span>`;
+        linkContainer.innerHTML = `<span class="text-xs font-mono text-slate-400 italic">Proprietary In-House R&D</span>`;
       }
 
       openModal('ventureDetailModal');
@@ -1030,24 +974,26 @@
         const tagBadge = d.tag ? d.tag.split('//')[0].trim() : 'DISPATCH';
 
         return `
-          <div class="group p-7 rounded-2xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 bronze-border-glow transition duration-300 flex flex-col justify-between cursor-pointer" onclick="openDispatchModal('${d.id}')">
+          <article class="relative group p-7 rounded-2xl bg-charcoal-850/80 border border-charcoal-800 specular-hairline hover:border-bronze-500/50 focus-within:border-bronze-400 focus-within:ring-2 focus-within:ring-bronze-400 bronze-border-glow transition duration-300 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-3">
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3">
                 <span class="text-bronze-400 font-semibold">${tagBadge}</span>
                 <span>${d.date || ''}</span>
               </div>
               <h3 class="font-serif text-lg font-bold text-slate-100 group-hover:text-bronze-300 transition duration-200 mb-3 leading-snug">
-                ${d.title}
+                <button type="button" onclick="openDispatchModal('${d.id}')" class="text-left focus:outline-none after:content-[''] after:absolute after:inset-0">
+                  ${d.title}
+                </button>
               </h3>
               <p class="text-xs text-slate-400 leading-relaxed font-light mb-6">
                 ${d.summary}
               </p>
             </div>
             <div class="pt-4 border-t border-charcoal-800 flex items-center justify-between">
-              <span class="text-xs font-mono text-bronze-400 group-hover:underline">Read Article  &rarr; </span>
-              <span class="text-[10px] font-mono text-slate-500">${readTimeMinutes} min read</span>
+              <span aria-hidden="true" class="text-xs font-mono text-bronze-400 group-hover:underline">Read Article  &rarr; </span>
+              <span class="text-[10px] font-mono text-slate-400">${readTimeMinutes} min read</span>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
@@ -1069,23 +1015,78 @@
       openModal('dispatchModal');
     }
 
+    const MODAL_IDS = ['ventureDetailModal', 'dispatchModal'];
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let activeModalId = null;
+    let lastFocusedBeforeModal = null;
+
     function openModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (!el) return;
+      if (!activeModalId) {
+        lastFocusedBeforeModal = document.activeElement;
+      }
+      activeModalId = id;
+      el.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        const focusables = el.querySelectorAll(FOCUSABLE_SELECTOR);
+        if (focusables.length > 0) {
+          focusables[0].focus();
+        }
+      });
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.add('hidden');
+      if (activeModalId === id) {
+        activeModalId = null;
+        document.body.style.overflow = '';
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+          lastFocusedBeforeModal.focus();
+        }
+        lastFocusedBeforeModal = null;
+      }
     }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['ventureDetailModal', 'dispatchModal', 'privacyModal', 'termsModal', 'governanceModal'].forEach(closeModal);
+        if (activeModalId) {
+          closeModal(activeModalId);
+          return;
+        }
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+          toggleMobileMenu();
+          const btn = document.getElementById('mobileMenuBtn');
+          if (btn) btn.focus();
+        }
+        return;
+      }
+
+      if (e.key === 'Tab' && activeModalId) {
+        const modal = document.getElementById(activeModalId);
+        if (!modal) return;
+        const focusables = Array.from(modal.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+          (node) => node.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
-    ['ventureDetailModal', 'dispatchModal', 'privacyModal', 'termsModal', 'governanceModal'].forEach(modalId => {
+    MODAL_IDS.forEach(modalId => {
       const modal = document.getElementById(modalId);
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -1227,8 +1228,8 @@
   </script>
 
   <!-- FLOATING BACK TO TOP BUTTON -->
-  <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-6 right-6 p-3 rounded-lg bg-charcoal-800 border border-charcoal-700 hover:border-bronze-500/50 hover:bg-charcoal-850 text-slate-400 hover:text-bronze-300 shadow-xl z-50 transition-all duration-300 group" aria-label="Back to Top">
-    <svg class="w-5 h-5 transform group-hover:-translate-y-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-6 right-6 p-3 rounded-lg bg-charcoal-800 border border-charcoal-700 hover:border-bronze-500/50 hover:bg-charcoal-850 text-slate-300 hover:text-bronze-300 shadow-xl z-50 transition-all duration-300 group" aria-label="Back to Top">
+    <svg aria-hidden="true" class="w-5 h-5 transform group-hover:-translate-y-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
     </svg>
   </button>

@@ -7,11 +7,20 @@
     overflow-x: hidden;
     max-width: 100vw;
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e5be7d;
+    outline-offset: 2px;
+  }
+
+  html.light :focus-visible {
+    outline-color: #92400e;
   }
 }
 
@@ -105,7 +114,8 @@ html.light .text-slate-100 { color: #0f172a !important; }
 html.light .text-slate-200 { color: #1e293b !important; }
 html.light .text-slate-300 { color: #334155 !important; }
 html.light .text-slate-400 { color: #475569 !important; }
-html.light .text-slate-500 { color: #64748b !important; }
+html.light .text-slate-500 { color: #475569 !important; }
+html.light .text-slate-600 { color: #334155 !important; }
 
 /* Universal Borders */
 html.light [class*="border-charcoal-"] { border-color: #e2e8f0 !important; }
@@ -163,7 +173,7 @@ html.light select {
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 
 html.light input:focus,
@@ -236,21 +246,54 @@ html.light [class*="bg-emerald-950"] {
   color: #047857 !important;
 }
 
-html.light .text-amber-400 { color: #b45309 !important; }
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 { color: #92400e !important; }
 html.light [class*="bg-amber-950"] {
   background-color: #fffbeb !important;
   border-color: #fde68a !important;
-  color: #b45309 !important;
+  color: #92400e !important;
 }
 
-/* Venture Cards in Light Mode */
-html.light #ventures-grid > div {
+/* Venture & Dispatch Cards in Light Mode */
+html.light #ventures-grid > article,
+html.light #ventures-grid > div,
+html.light #dispatches-grid > article {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
 }
 
-html.light #ventures-grid > div:hover {
+html.light #ventures-grid > article:hover,
+html.light #ventures-grid > div:hover,
+html.light #dispatches-grid > article:hover {
   border-color: rgba(146, 64, 14, 0.5) !important;
   box-shadow: 0 10px 15px -3px rgba(146, 64, 14, 0.08), 0 4px 6px -4px rgba(146, 64, 14, 0.05) !important;
 }
+
+/* Concierge Status & Diff Surfaces in Light Mode */
+html.light [class*="bg-rose-950"] {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9f1239 !important;
+}
+html.light .text-rose-200,
+html.light .text-rose-300,
+html.light .text-rose-400 { color: #9f1239 !important; }
+
+html.light .text-emerald-200,
+html.light .text-emerald-300 { color: #065f46 !important; }
+
+html.light [class*="bg-sky-950"] {
+  background-color: #f0f9ff !important;
+  border-color: #bae6fd !important;
+  color: #075985 !important;
+}
+html.light .text-sky-300 { color: #075985 !important; }
+
+html.light [class*="bg-indigo-950"] {
+  background-color: #eef2ff !important;
+  border-color: #c7d2fe !important;
+  color: #3730a3 !important;
+}
+html.light .text-indigo-300 { color: #3730a3 !important; }

@@ -20,10 +20,8 @@
   <meta name="theme-color" content="#0d0f12">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 
-  <!-- Typography Preconnect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Self-Hosted Variable Fonts (Zero External Font CDNs) -->
+  <script type="module" src="/src/fonts.js"></script>
 
   <link rel="stylesheet" href="/src/style.css">
 
@@ -90,6 +88,8 @@
 
 <body class="bg-charcoal-900 text-slate-300 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-bronze-500 selection:text-charcoal-950">
 
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-bronze-500 focus:text-charcoal-950 focus:font-mono focus:text-xs focus:font-bold focus:shadow-lg">Skip to main content</a>
+
   <!-- CONCIERGE TOP NAVIGATION -->
   <header class="sticky top-0 z-30 bg-charcoal-900/90 border-b border-charcoal-800 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -97,7 +97,7 @@
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2.5 sm:gap-3 group">
           <img src="/assets/eye-of-ru-sigil.png" alt="Eye Of Ru Enterprises Sigil" class="w-7 h-7 sm:w-8 sm:h-8 object-contain transform group-hover:scale-105 transition duration-300 flex-shrink-0">
-          <div class="h-5 sm:h-6 w-px bg-charcoal-700/80"></div>
+          <div class="h-5 sm:h-6 w-px bg-charcoal-700/80" aria-hidden="true"></div>
           <div>
             <span class="font-serif text-sm font-bold text-slate-100 block leading-tight">Eye Of Ru</span>
             <span class="text-[9px] font-mono text-bronze-400 uppercase tracking-widest block">AI Concierge</span>
@@ -105,7 +105,7 @@
         </a>
 
         <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded bg-charcoal-850 border border-charcoal-700 text-[10px] font-mono text-slate-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           STAGING QUEUE: AIR-GAPPED
         </div>
       </div>
@@ -114,8 +114,8 @@
         <a href="/" class="text-slate-400 hover:text-white transition flex items-center gap-1">
           ← Return to Studio
         </a>
-        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-charcoal-700 bg-charcoal-850 hover:text-bronze-400 text-slate-300" aria-label="Toggle Theme">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border border-charcoal-700 bg-charcoal-850 hover:text-bronze-400 text-slate-300" aria-label="Toggle Theme">
+          <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
           </svg>
         </button>
@@ -125,7 +125,7 @@
   </header>
 
   <!-- SPLIT CONSOLE DASHBOARD -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+  <main id="main-content" tabindex="-1" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 focus:outline-none">
     
     <!-- LEFT PANE: CONVERSATIONAL ASSISTANT -->
     <div id="conciergeConsolePane" class="lg:col-span-6 flex flex-col h-[500px] lg:h-[calc(100vh-11rem)] min-h-[460px] rounded-2xl bg-charcoal-850/80 border border-charcoal-800 overflow-hidden shadow-xl relative">
@@ -133,7 +133,10 @@
       <!-- Drag and Drop Overlay Zone -->
       <div id="dropOverlay" class="absolute inset-0 z-40 hidden bg-charcoal-950/85 backdrop-blur-sm border-2 border-dashed border-bronze-400 rounded-2xl flex flex-col items-center justify-center pointer-events-none transition-all">
         <div class="p-4 rounded-xl bg-charcoal-900 border border-bronze-500/50 text-center shadow-2xl">
-          <span class="text-3xl block mb-1">📷</span>
+          <svg aria-hidden="true" class="w-7 h-7 mx-auto mb-1.5 text-bronze-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"></path>
+            <circle cx="12" cy="13" r="3.5"></circle>
+          </svg>
           <span class="text-xs font-mono font-bold text-bronze-400 uppercase tracking-wider block">Drop Photos to Attach</span>
           <span class="text-[10px] font-mono text-slate-400 block mt-0.5">Images will be staged for replacement</span>
         </div>
@@ -168,6 +171,10 @@
 
           <p class="text-[11px] text-slate-300">
             Welcome, partner. Use this console to draft copy updates, visual styling enhancements, operating schedules, and venture initiatives with safe, air-gapped staging verification.
+          </p>
+
+          <p class="text-[10px] font-mono text-amber-300/90 bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1.5 leading-relaxed">
+            <strong>Automated Staging Assistant Notice:</strong> You are interacting with an automated rule-based staging console, not a live human engineer. Drafted proposals may require adjustment, do not constitute legal/financial advice, and are always reviewed by human engineering before production deployment.
           </p>
 
           <div class="space-y-1.5 pt-1">
@@ -237,13 +244,14 @@
             </svg>
           </button>
 
+          <label for="chatInput" class="sr-only">Staging proposal or diagnostic prompt</label>
           <textarea 
             id="chatInput" 
             rows="4"
             oninput="autoResizePrompt(this)"
             onkeydown="handlePromptKeydown(event)"
             placeholder="Propose an update or request diagnostics... (Enter to send, Shift+Enter for new line)" 
-            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-bronze-500 text-xs resize-none min-h-[116px] max-h-48 overflow-y-auto leading-relaxed transition-all block"></textarea>
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-charcoal-950 border border-charcoal-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-bronze-400 focus-visible:ring-2 focus-visible:ring-bronze-400 text-xs resize-none min-h-[116px] max-h-48 overflow-y-auto leading-relaxed transition-all block"></textarea>
           
           <button 
             type="submit" 
@@ -316,40 +324,49 @@
 
         <!-- Tab Bar Navigation Header -->
         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-charcoal-800/80 flex-shrink-0">
-          <div class="flex items-center gap-1.5 font-mono text-xs overflow-x-auto no-scrollbar">
+          <div role="tablist" aria-label="Operations queue tabs" class="flex items-center gap-1.5 font-mono text-xs overflow-x-auto no-scrollbar">
             <button 
               id="tabStagingQueueBtn" 
               type="button" 
+              role="tab"
+              aria-selected="true"
+              aria-controls="stagingQueueView"
               onclick="switchQueueTab('staging')" 
               class="px-2.5 py-1 rounded-lg border border-bronze-500/50 bg-charcoal-800 text-bronze-300 font-semibold font-mono text-[11px] transition shadow-sm whitespace-nowrap inline-flex items-center gap-1.5"
               title="View air-gapped staging proposals">
               <span>Staging Queue</span>
               <span id="tabStagingBadge" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                 <span id="tabStagingCount">0</span>
               </span>
             </button>
             <button 
               id="tabLiveInquiriesBtn" 
               type="button" 
+              role="tab"
+              aria-selected="false"
+              aria-controls="liveInquiriesView"
               onclick="switchQueueTab('inquiries')" 
               class="px-2.5 py-1 rounded-lg border border-charcoal-700/80 bg-charcoal-800/80 text-slate-400 hover:text-slate-200 hover:bg-charcoal-800 font-mono text-[11px] transition whitespace-nowrap inline-flex items-center gap-1.5"
               title="View inbound customer contact inquiries">
               <span>Live Inquiries</span>
               <span id="tabInquiriesBadge" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="tabInquiriesCount">0</span>
               </span>
             </button>
             <button 
               id="tabAnalyticsBtn" 
               type="button" 
+              role="tab"
+              aria-selected="false"
+              aria-controls="analyticsView"
               onclick="switchQueueTab('analytics')" 
               class="px-2.5 py-1 rounded-lg border border-charcoal-700/80 bg-charcoal-800/80 text-slate-400 hover:text-slate-200 hover:bg-charcoal-800 font-mono text-[11px] transition whitespace-nowrap inline-flex items-center gap-1.5"
               title="View website traffic and telemetry analytics">
               <span>Site Analytics</span>
               <span id="tabAnalyticsBadge" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="tabAnalyticsCount">0</span>
               </span>
             </button>
@@ -359,13 +376,14 @@
               id="audioMuteToggleBtn" 
               type="button" 
               onclick="toggleAudioChime()" 
-              class="text-slate-400 hover:text-bronze-300 transition p-1 rounded hover:bg-charcoal-800 inline-flex items-center justify-center focus:outline-none" 
+              class="text-slate-400 hover:text-bronze-300 transition p-1 rounded hover:bg-charcoal-800 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze-400" 
               title="Lead notification chime active (click to mute)"
-              aria-label="Toggle lead notification chime">
-              <svg id="audioIconOn" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              aria-label="Toggle lead notification chime"
+              aria-pressed="false">
+              <svg id="audioIconOn" aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
               </svg>
-              <svg id="audioIconMuted" class="w-3.5 h-3.5 hidden text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg id="audioIconMuted" aria-hidden="true" class="w-3.5 h-3.5 hidden text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
               </svg>
@@ -377,9 +395,9 @@
         </div>
 
         <!-- TAB 1: AIR-GAPPED STAGING QUEUE -->
-        <div id="stagingQueueView" class="overflow-y-auto overflow-x-auto text-xs font-mono flex-grow pr-0.5">
+        <div id="stagingQueueView" role="tabpanel" aria-labelledby="tabStagingQueueBtn" class="overflow-y-auto overflow-x-auto text-xs font-mono flex-grow pr-0.5">
           <table class="w-full min-w-[460px] sm:min-w-full text-left">
-            <thead class="text-[10px] text-slate-500 border-b border-charcoal-800 sticky top-0 bg-charcoal-850/95 backdrop-blur-xs">
+            <thead class="text-[10px] text-slate-400 border-b border-charcoal-800 sticky top-0 bg-charcoal-850/95 backdrop-blur-xs">
               <tr>
                 <th class="pb-1.5 font-medium">Section</th>
                 <th class="pb-1.5 font-medium">Field</th>
@@ -389,10 +407,10 @@
             </thead>
             <tbody id="stagingQueueBody" class="divide-y divide-charcoal-800/60 text-slate-300">
               <tr id="stagingEmptyRow">
-                <td colspan="4" class="py-8 text-center text-slate-500 font-mono text-xs">
-                  <div class="text-slate-600 mb-1">▱</div>
+                <td colspan="4" class="py-8 text-center text-slate-400 font-mono text-xs">
+                  <div aria-hidden="true" class="text-slate-400 mb-1">▱</div>
                   <div>No staged modifications pending.</div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">Approved proposals will queue here for air-gapped review.</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Approved proposals will queue here for air-gapped review.</div>
                 </td>
               </tr>
             </tbody>
@@ -400,9 +418,9 @@
         </div>
 
         <!-- TAB 2: LIVE INBOUND INQUIRIES -->
-        <div id="liveInquiriesView" class="hidden overflow-y-auto overflow-x-auto text-xs font-mono flex-grow pr-0.5">
+        <div id="liveInquiriesView" role="tabpanel" aria-labelledby="tabLiveInquiriesBtn" class="hidden overflow-y-auto overflow-x-auto text-xs font-mono flex-grow pr-0.5">
           <table class="w-full min-w-[540px] sm:min-w-full text-left">
-            <thead class="text-[10px] text-slate-500 border-b border-charcoal-800 sticky top-0 bg-charcoal-850/95 backdrop-blur-xs">
+            <thead class="text-[10px] text-slate-400 border-b border-charcoal-800 sticky top-0 bg-charcoal-850/95 backdrop-blur-xs">
               <tr>
                 <th class="pb-1.5 font-medium">Lead / Submitter</th>
                 <th class="pb-1.5 font-medium">Contact</th>
@@ -412,10 +430,10 @@
             </thead>
             <tbody id="liveInquiriesBody" class="divide-y divide-charcoal-800/60 text-slate-300">
               <tr id="inquiriesEmptyRow">
-                <td colspan="4" class="py-8 text-center text-slate-500 font-mono text-xs">
-                  <div class="text-slate-600 mb-1">✉</div>
+                <td colspan="4" class="py-8 text-center text-slate-400 font-mono text-xs">
+                  <div aria-hidden="true" class="text-slate-400 mb-1">✉</div>
                   <div>No inbound inquiries yet.</div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">Contact submissions from the website will appear here in real time.</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">Contact submissions from the website will appear here in real time.</div>
                 </td>
               </tr>
             </tbody>
@@ -423,7 +441,7 @@
         </div>
 
         <!-- TAB 3: SITE ANALYTICS & TELEMETRY -->
-        <div id="analyticsView" class="hidden overflow-y-auto overflow-x-hidden text-xs flex-grow pr-1 space-y-3 font-sans min-h-0">
+        <div id="analyticsView" role="tabpanel" aria-labelledby="tabAnalyticsBtn" class="hidden overflow-y-auto overflow-x-hidden text-xs flex-grow pr-1 space-y-3 font-sans min-h-0">
           
           <!-- Range & Audience Toggle Toolbar -->
           <div class="flex items-center justify-between gap-2 flex-wrap pb-0.5">
@@ -432,31 +450,11 @@
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span class="text-slate-300 font-semibold">Live Traffic Telemetry</span>
-              <span class="text-[10px] text-slate-500 hidden sm:inline">• Edge Verified</span>
+              <span class="text-slate-300 font-semibold">Site Traffic Telemetry</span>
+              <span id="analyticsSourceStatus" class="text-[10px] text-slate-400 hidden sm:inline">• Checking Cloudflare API</span>
             </div>
             
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <!-- Audience Filter Pills -->
-              <div class="inline-flex items-center rounded-lg bg-charcoal-900 border border-charcoal-800 p-0.5 font-mono text-[10px]">
-                <button 
-                  id="analyticsAudienceUniqueBtn" 
-                  type="button" 
-                  onclick="setAnalyticsAudience('unique')" 
-                  class="px-2.5 py-0.5 rounded-md bg-charcoal-800 border border-bronze-500/50 text-bronze-300 font-semibold transition whitespace-nowrap shadow-xs"
-                  title="Authentic Prospect Traffic (dev/bot traffic excluded)">
-                  Unique Visitors
-                </button>
-                <button 
-                  id="analyticsAudienceAgentsBtn" 
-                  type="button" 
-                  onclick="setAnalyticsAudience('agents')" 
-                  class="px-2.5 py-0.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-charcoal-800/60 transition whitespace-nowrap"
-                  title="Subagents, Automation & Edge Operations">
-                  AI Helper Agents
-                </button>
-              </div>
-
               <!-- Time Range Toggle -->
               <div class="inline-flex items-center rounded-lg bg-charcoal-900 border border-charcoal-800 p-0.5 font-mono text-[10px]">
                 <button 
@@ -481,56 +479,51 @@
 
           <!-- 4 KPI Cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <!-- 1. Realtime Active Users -->
+            <!-- 1. Telemetry Status -->
             <div class="bg-charcoal-900/90 border border-charcoal-800/80 rounded-xl p-2.5 flex flex-col justify-between hover:border-emerald-500/30 transition">
               <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span class="truncate">Realtime Active</span>
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
+                <span class="truncate">Telemetry Feed</span>
               </div>
               <div class="mt-1 flex items-baseline gap-1">
-                <span id="metricActiveUsers" class="text-lg font-bold font-mono text-emerald-400">1</span>
-                <span class="text-[9px] font-mono text-emerald-500/80">live</span>
+                <span id="metricActiveUsers" class="text-lg font-bold font-mono text-slate-300">—</span>
               </div>
-              <span id="metricActiveSub" class="text-[9px] text-slate-500 font-mono truncate mt-0.5">Active right now</span>
+              <span id="metricActiveSub" class="text-[9px] text-slate-400 font-mono truncate mt-0.5">Cloudflare GraphQL</span>
             </div>
 
-            <!-- 2. Unique Visitors -->
+            <!-- 2. Visits -->
             <div class="bg-charcoal-900/90 border border-charcoal-800/80 rounded-xl p-2.5 flex flex-col justify-between hover:border-bronze-500/30 transition">
               <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span id="metricVisitorsTitle" class="truncate">Unique Visitors</span>
-                <span id="metricVisitorsGrowth" class="text-[9px] text-emerald-400 font-mono">↑ 14%</span>
+                <span id="metricVisitorsTitle" class="truncate">Visits</span>
+                <span id="metricVisitorsGrowth" class="text-[9px] text-slate-400 font-mono"></span>
               </div>
               <div class="mt-1 flex items-baseline gap-1">
-                <span id="metricUniqueVisitors" class="text-lg font-bold font-mono text-slate-100">28</span>
+                <span id="metricUniqueVisitors" class="text-lg font-bold font-mono text-slate-100">—</span>
               </div>
-              <span id="metricVisitorsSub" class="text-[9px] text-slate-500 font-mono truncate mt-0.5">Last 7 days · Bot/dev excluded</span>
+              <span id="metricVisitorsSub" class="text-[9px] text-slate-400 font-mono truncate mt-0.5">Awaiting live sync</span>
             </div>
 
             <!-- 3. Page Views -->
             <div class="bg-charcoal-900/90 border border-charcoal-800/80 rounded-xl p-2.5 flex flex-col justify-between hover:border-bronze-500/30 transition">
               <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
                 <span id="metricViewsTitle" class="truncate">Page Views</span>
-                <span id="metricViewsGrowth" class="text-[9px] text-emerald-400 font-mono">↑ 19%</span>
+                <span id="metricViewsGrowth" class="text-[9px] text-slate-400 font-mono"></span>
               </div>
               <div class="mt-1 flex items-baseline gap-1">
-                <span id="metricPageViews" class="text-lg font-bold font-mono text-bronze-300">84</span>
+                <span id="metricPageViews" class="text-lg font-bold font-mono text-bronze-300">—</span>
               </div>
-              <span id="metricViewsSub" class="text-[9px] text-slate-500 font-mono truncate mt-0.5">3.0 views/visit</span>
+              <span id="metricViewsSub" class="text-[9px] text-slate-400 font-mono truncate mt-0.5">Awaiting live sync</span>
             </div>
 
             <!-- 4. Avg Session Duration -->
             <div class="bg-charcoal-900/90 border border-charcoal-800/80 rounded-xl p-2.5 flex flex-col justify-between hover:border-bronze-500/30 transition">
               <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
                 <span id="metricDurationTitle" class="truncate">Avg Duration</span>
-                <span id="metricDurationGrowth" class="text-[9px] text-bronze-400 font-mono">⚡ 3m 18s</span>
+                <span id="metricDurationGrowth" class="text-[9px] text-slate-400 font-mono"></span>
               </div>
               <div class="mt-1 flex items-baseline gap-1">
-                <span id="metricAvgDuration" class="text-lg font-bold font-mono text-slate-100">3m 18s</span>
+                <span id="metricAvgDuration" class="text-lg font-bold font-mono text-slate-100">—</span>
               </div>
-              <span id="metricDurationSub" class="text-[9px] text-slate-500 font-mono truncate mt-0.5">High prospect intent</span>
+              <span id="metricDurationSub" class="text-[9px] text-slate-400 font-mono truncate mt-0.5">Cookie-less edge analytics</span>
             </div>
           </div>
 
@@ -539,10 +532,10 @@
             <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="text-bronze-400 font-semibold uppercase tracking-wider">Timeseries Trajectory</span>
-                <span class="text-slate-600">•</span>
-                <span id="chartMetricLabel" class="text-slate-500">Daily Prospect Views</span>
+                <span class="text-slate-400">•</span>
+                <span id="chartMetricLabel" class="text-slate-400">Daily Edge Page Views</span>
               </div>
-              <span id="chartRangeIndicator" class="text-[9px] text-slate-500">7-Day Trajectory</span>
+              <span id="chartRangeIndicator" class="text-[9px] text-slate-400">7-Day Window</span>
             </div>
             <div id="analyticsChartWrapper" class="w-full overflow-hidden">
               <!-- Rendered via renderAnalytics() -->
@@ -552,8 +545,8 @@
           <!-- Top Search Results & Referrers -->
           <div class="bg-charcoal-900/80 border border-charcoal-800/80 rounded-xl p-2.5 space-y-2">
             <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 pb-1 border-b border-charcoal-800/60">
-              <span id="referrersHeaderTitle" class="text-bronze-400 font-semibold uppercase tracking-wider">Top Search Referrers (Dev/Bot Excluded)</span>
-              <span class="text-slate-500">Traffic Share</span>
+              <span id="referrersHeaderTitle" class="text-bronze-400 font-semibold uppercase tracking-wider">Referrer Breakdown</span>
+              <span class="text-slate-400">Traffic Share</span>
             </div>
             <div id="analyticsReferrersList" class="space-y-2 pt-0.5">
               <!-- Rendered via renderAnalytics() -->
@@ -563,9 +556,9 @@
         </div>
 
         <!-- Panel Footer -->
-        <div class="pt-2 border-t border-charcoal-800/60 flex items-center justify-between text-[10px] font-mono text-slate-500 flex-shrink-0 mt-1">
+        <div class="pt-2 border-t border-charcoal-800/60 flex items-center justify-between text-[10px] font-mono text-slate-400 flex-shrink-0 mt-1">
           <span id="queueFooterNote">Allow up to 48 hours for verification and live status.</span>
-          <button id="queueFooterActionBtn" onclick="handleForceSync()" class="text-bronze-400 hover:underline flex items-center gap-1" title="Force sync staging queue and live leads">Force Sync ↻</button>
+          <button type="button" id="queueFooterActionBtn" onclick="handleForceSync()" class="text-bronze-400 hover:underline flex items-center gap-1" title="Force sync staging queue and live leads">Force Sync ↻</button>
         </div>
       </div>
 
@@ -573,24 +566,24 @@
 
   </main>
 
-  <footer class="bg-charcoal-950 border-t border-charcoal-800 py-6 text-center text-xs font-mono text-slate-500">
-    Eye Of Ru Enterprises, LLC · Autonomous Staging Pipeline · Zero Production Vulnerabilities
+  <footer class="bg-charcoal-950 border-t border-charcoal-800 py-6 text-center text-xs font-mono text-slate-400">
+    Eye Of Ru Enterprises, LLC · Air-Gapped Staging Pipeline · Human-Reviewed Deployments
   </footer>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+  <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
   <!-- FULLSCREEN STAGING INSPECTION MODAL -->
-  <div id="stagingModal" class="fixed inset-0 z-50 hidden bg-charcoal-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 transition-opacity duration-200">
+  <div id="stagingModal" role="dialog" aria-modal="true" aria-labelledby="stagingModalTitle" class="fixed inset-0 z-50 hidden bg-charcoal-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 transition-opacity duration-200">
     <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl max-w-3xl w-full flex flex-col max-h-[92vh] shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="px-5 py-3.5 border-b border-charcoal-800 flex items-center justify-between flex-shrink-0 bg-charcoal-950/70">
         <div class="flex items-center gap-2.5">
-          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-100">Staging Inspection</span>
+          <h2 id="stagingModalTitle" class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-100">Staging Inspection</h2>
           <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-amber-950/60 text-amber-400 border border-amber-500/40">Staged</span>
         </div>
-        <button onclick="closeStagingModal()" class="text-slate-400 hover:text-white p-1 rounded hover:bg-charcoal-800 transition" aria-label="Close modal">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" onclick="closeStagingModal()" class="text-slate-400 hover:text-white p-1 rounded hover:bg-charcoal-800 transition" aria-label="Close staging inspection modal">
+          <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </button>
@@ -603,10 +596,10 @@
 
       <!-- Modal Footer Actions -->
       <div class="p-3.5 sm:p-4 border-t border-charcoal-800 flex items-center justify-between gap-3 bg-charcoal-950/50 flex-shrink-0">
-        <button onclick="rejectDiff(); closeStagingModal();" class="px-4 py-2 rounded-lg bg-charcoal-850 hover:bg-charcoal-800 text-rose-400 border border-rose-500/30 text-xs font-mono uppercase transition">
+        <button type="button" onclick="rejectDiff(); closeStagingModal();" class="px-4 py-2 rounded-lg bg-charcoal-850 hover:bg-charcoal-800 text-rose-400 border border-rose-500/30 text-xs font-mono uppercase transition">
           Reject
         </button>
-        <button onclick="approveDiff(); closeStagingModal();" class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-charcoal-950 text-xs font-mono font-bold uppercase transition flex items-center gap-1.5">
+        <button type="button" onclick="approveDiff(); closeStagingModal();" class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-charcoal-950 text-xs font-mono font-bold uppercase transition flex items-center gap-1.5">
           Push to Queue →
         </button>
       </div>
@@ -1140,26 +1133,10 @@ Applied Enhancements:
             field = "Executive Portrait Assets";
           }
 
-          let photosToAttach = [...attachedPhotos];
+          const photosToAttach = [...attachedPhotos];
           if (photosToAttach.length === 0) {
-            photosToAttach = [
-              {
-                id: 'photo-staged-1',
-                name: 'service-facility-main.jpg',
-                size: 1420000,
-                sizeFormatted: '1.4 MB',
-                type: 'image/jpeg',
-                dataUrl: '/assets/logo-emblem.png'
-              },
-              {
-                id: 'photo-staged-2',
-                name: 'service-operations-crew.jpg',
-                size: 2100000,
-                sizeFormatted: '2.1 MB',
-                type: 'image/jpeg',
-                dataUrl: '/assets/logo-emblem.png'
-              }
-            ];
+            appendChatMessage("CONCIERGE AGENT", "Please attach one or more real image files first (click the paperclip icon or drag-and-drop photos onto this panel) before staging a photo replacement.");
+            return;
           }
 
           activeProposal = {
@@ -1287,9 +1264,9 @@ Applied Enhancements:
           renderDiffProposal(activeProposal);
           appendChatMessage("CONCIERGE AGENT", interpreted.agentMessage);
 
-        // 4. Performance / CWV Diagnostics
+        // 4. Performance / CWV Diagnostics (Never return fabricated PSI scores)
         } else if (q.includes("speed") || q.includes("cwv") || q.includes("latency") || q.includes("performance") || q.includes("metric") || q.includes("audit") || q.includes("diagnostic")) {
-          appendChatMessage("CONCIERGE AGENT", "DOM Diagnostic Scan Complete: Desktop PSI: 99/100, Mobile PSI: 98/100. First Contentful Paint: 0.8s, Cumulative Layout Shift: 0.00. Edge global latency: 8.4ms across Cloudflare Atlanta & Miami edge nodes.");
+          appendChatMessage("CONCIERGE AGENT", "Live PageSpeed / Core Web Vitals diagnostics are not executed inside this browser console. Run the Aura Diagnostic Engine locally (Invoke-SiteAudit.ps1) or PageSpeed Insights to capture verified performance metrics.");
 
         // 5. General fallback proposal with user rationale
         } else {
@@ -1370,7 +1347,7 @@ Applied Enhancements:
               ${hasPhotos ? `
                 <div class="mt-auto p-3.5 pt-2 border-t border-rose-900/30">
                   <div class="text-[10px] font-semibold text-rose-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                    <span>🗄️</span> Current Live Production Assets
+                    <span aria-hidden="true">&bull;</span> Current Live Production Assets
                   </div>
                   <div class="grid grid-cols-2 gap-2 opacity-60">
                     <div class="p-2 rounded-lg bg-charcoal-900 border border-rose-900/40 text-center flex flex-col items-center justify-center h-20">
@@ -1395,7 +1372,7 @@ Applied Enhancements:
               ${hasPhotos ? `
                 <div class="mt-auto p-3.5 pt-2 border-t border-emerald-900/40">
                   <div class="text-[10px] font-semibold text-emerald-300 uppercase tracking-wider mb-2 flex items-center justify-between">
-                    <span class="flex items-center gap-1.5"><span>🖼️</span> Staged Photo Assets (${activeProposal.photos.length})</span>
+                    <span class="flex items-center gap-1.5"><span aria-hidden="true">&bull;</span> Staged Photo Assets (${activeProposal.photos.length})</span>
                     <span class="text-[9px] font-mono text-emerald-400/80">Air-Gapped Cloudflare Staging</span>
                   </div>
                   <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1417,13 +1394,59 @@ Applied Enhancements:
           </div>
         </div>
       `;
+      lastFocusedBeforeStagingModal = document.activeElement;
       modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        const focusables = modal.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (focusables.length > 0) focusables[0].focus();
+      });
     }
+
+    let lastFocusedBeforeStagingModal = null;
 
     function closeStagingModal() {
       const modal = document.getElementById('stagingModal');
-      if (modal) modal.classList.add('hidden');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (lastFocusedBeforeStagingModal && typeof lastFocusedBeforeStagingModal.focus === 'function') {
+        lastFocusedBeforeStagingModal.focus();
+      }
+      lastFocusedBeforeStagingModal = null;
     }
+
+    (function initStagingModalA11y() {
+      const modal = document.getElementById('stagingModal');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeStagingModal();
+        });
+      }
+      window.addEventListener('keydown', (e) => {
+        const m = document.getElementById('stagingModal');
+        if (!m || m.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+          closeStagingModal();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const focusables = Array.from(m.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(
+            (n) => n.offsetParent !== null
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    })();
 
     function renderDiffProposal(p) {
       const container = document.getElementById('diffContainer');
@@ -1441,15 +1464,15 @@ Applied Enhancements:
       const hasPhotos = p.photos && p.photos.length > 0;
 
       container.innerHTML = `
-        <div class="flex items-center justify-between text-[11px] text-bronze-400 font-semibold cursor-pointer pb-0.5" onclick="openStagingModal()" title="Click for fullscreen inspection">
+        <div class="flex items-center justify-between text-[11px] text-bronze-400 font-semibold pb-0.5">
           <div class="flex items-center gap-2">
             <span>${escapeHtmlText(p.targetSection)} › ${escapeHtmlText(p.field)}</span>
             ${p.isExpedited ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-mono animate-pulse">⚡ ${escapeHtmlText(p.sla || 'EXPEDITED')}</span>` : ''}
           </div>
-          <span class="text-[10px] text-slate-500 hover:text-slate-300 font-normal">Inspect ↗</span>
+          <button type="button" onclick="openStagingModal()" class="text-[10px] text-slate-400 hover:text-slate-200 font-normal rounded px-1">Inspect ↗</button>
         </div>
 
-        <div class="rounded-xl border border-charcoal-700/80 overflow-hidden text-xs font-mono shadow-inner cursor-pointer" onclick="openStagingModal()" title="Click for fullscreen inspection">
+        <div role="button" tabindex="0" aria-label="Open fullscreen staging inspection" class="rounded-xl border border-charcoal-700/80 overflow-hidden text-xs font-mono shadow-inner cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze-400" onclick="openStagingModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStagingModal();}" title="Click or press Enter for fullscreen inspection">
           <div class="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-charcoal-700">
              <div class="w-full sm:w-1/2 bg-rose-950/15 flex flex-col">
                <div class="px-2.5 py-1.5 bg-rose-950/35 border-b border-rose-900/40 text-[10px] text-rose-400 font-semibold flex items-center gap-1.5">
@@ -1461,7 +1484,7 @@ Applied Enhancements:
                ${hasPhotos ? `
                  <div class="mt-auto p-2.5 pt-2 border-t border-rose-900/30">
                    <div class="text-[9px] font-semibold text-rose-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                     <span>🗄️</span> Live Production CDN
+                     <span aria-hidden="true">&bull;</span> Live Production CDN
                    </div>
                    <div class="grid grid-cols-2 gap-1.5 opacity-60">
                      <div class="p-1.5 rounded bg-charcoal-900 border border-rose-900/40 text-center">
@@ -1486,7 +1509,7 @@ Applied Enhancements:
                ${hasPhotos ? `
                  <div class="mt-auto p-2.5 pt-2 border-t border-emerald-900/40">
                    <div class="text-[9px] font-semibold text-emerald-300 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                     <span>🖼️</span> Staged Photos (${p.photos.length})
+                     <span aria-hidden="true">&bull;</span> Staged Photos (${p.photos.length})
                    </div>
                    <div class="grid grid-cols-2 gap-1.5">
                      ${p.photos.map(photo => `
@@ -1539,7 +1562,7 @@ Applied Enhancements:
     function renderStatusBadge(status) {
       switch (status) {
         case 'REQUIRES_2STEP':
-          return '<span class="px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-500/40 text-[10px] font-semibold flex items-center gap-1 w-max"><span>📞</span> 2-STEP CALL</span>';
+          return '<span class="px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-500/40 text-[10px] font-semibold flex items-center gap-1 w-max"><span aria-hidden="true">☎</span> 2-STEP CALL</span>';
         case 'EXPEDITED':
           return '<span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 text-[10px] font-semibold flex items-center gap-1 w-max"><span class="animate-pulse">⚡</span> EXPEDITED</span>';
         case 'UNDER_REVIEW':
@@ -1625,9 +1648,18 @@ Applied Enhancements:
       const activeClass = "px-2.5 py-1 rounded-lg border border-bronze-500/50 bg-charcoal-800 text-bronze-300 font-semibold font-mono text-[11px] transition shadow-sm whitespace-nowrap inline-flex items-center gap-1.5";
       const inactiveClass = "px-2.5 py-1 rounded-lg border border-charcoal-700/80 bg-charcoal-800/80 text-slate-400 hover:text-slate-200 hover:bg-charcoal-800 font-mono text-[11px] transition whitespace-nowrap inline-flex items-center gap-1.5";
 
-      if (stagingBtn) stagingBtn.className = (tab === 'staging') ? activeClass : inactiveClass;
-      if (inquiriesBtn) inquiriesBtn.className = (tab === 'inquiries') ? activeClass : inactiveClass;
-      if (analyticsBtn) analyticsBtn.className = (tab === 'analytics') ? activeClass : inactiveClass;
+      if (stagingBtn) {
+        stagingBtn.className = (tab === 'staging') ? activeClass : inactiveClass;
+        stagingBtn.setAttribute('aria-selected', tab === 'staging' ? 'true' : 'false');
+      }
+      if (inquiriesBtn) {
+        inquiriesBtn.className = (tab === 'inquiries') ? activeClass : inactiveClass;
+        inquiriesBtn.setAttribute('aria-selected', tab === 'inquiries' ? 'true' : 'false');
+      }
+      if (analyticsBtn) {
+        analyticsBtn.className = (tab === 'analytics') ? activeClass : inactiveClass;
+        analyticsBtn.setAttribute('aria-selected', tab === 'analytics' ? 'true' : 'false');
+      }
 
       if (stagingView) stagingView.classList.toggle('hidden', tab !== 'staging');
       if (inquiriesView) inquiriesView.classList.toggle('hidden', tab !== 'inquiries');
@@ -1661,10 +1693,11 @@ Applied Enhancements:
         badge.textContent = liveLeads.length > 0 ? `● ${liveLeads.length} Inquiries` : '● 0 Inquiries';
         badge.className = "text-[10px] font-mono text-bronze-400 flex items-center gap-1 flex-shrink-0";
       } else if (currentQueueTab === 'analytics') {
-        const liveCount = analyticsDataCache?.kpis?.activeUsers ?? (currentAnalyticsAudience === 'unique' ? 1 : 3);
-        const audienceLabel = currentAnalyticsAudience === 'unique' ? 'Prospect Live' : 'Helpers Live';
-        badge.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ${liveCount} ${audienceLabel}`;
-        badge.className = "text-[10px] font-mono text-emerald-400 flex items-center gap-1 flex-shrink-0";
+        const isLive = analyticsDataCache?.status === 'LIVE';
+        badge.textContent = isLive ? '● GraphQL Live' : '○ Not Connected';
+        badge.className = isLive
+          ? "text-[10px] font-mono text-emerald-400 flex items-center gap-1 flex-shrink-0"
+          : "text-[10px] font-mono text-slate-400 flex items-center gap-1 flex-shrink-0";
       }
       updateTabSignalingBadges();
     }
@@ -1700,13 +1733,13 @@ Applied Enhancements:
         }
       }
 
-      // 3. Site Analytics: illuminated dot + live active users
+      // 3. Site Analytics: show badge only when live Cloudflare GraphQL data is connected
       const analyticsBadge = document.getElementById('tabAnalyticsBadge');
       const analyticsCount = document.getElementById('tabAnalyticsCount');
       if (analyticsBadge && analyticsCount) {
-        const activeUsers = analyticsDataCache?.kpis?.activeUsers ?? (currentAnalyticsAudience === 'unique' ? 1 : 3);
-        if (activeUsers > 0) {
-          analyticsCount.textContent = activeUsers;
+        const visits = analyticsDataCache?.status === 'LIVE' ? Number(analyticsDataCache?.kpis?.uniqueVisitors || 0) : 0;
+        if (visits > 0) {
+          analyticsCount.textContent = visits;
           analyticsBadge.classList.remove('hidden');
           analyticsBadge.classList.add('inline-flex');
         } else {
@@ -1832,13 +1865,13 @@ Applied Enhancements:
         if (iconOn) iconOn.classList.add('hidden');
         if (iconMuted) iconMuted.classList.remove('hidden');
         btn.title = "Lead notification chime muted (click to unmute)";
-        btn.classList.add('text-slate-600');
-        btn.classList.remove('text-slate-400');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.add('text-slate-400');
       } else {
         if (iconOn) iconOn.classList.remove('hidden');
         if (iconMuted) iconMuted.classList.add('hidden');
         btn.title = "Lead notification chime active (click to mute)";
-        btn.classList.remove('text-slate-600');
+        btn.setAttribute('aria-pressed', 'false');
         btn.classList.add('text-slate-400');
       }
     }
@@ -1925,7 +1958,7 @@ Applied Enhancements:
       function getActiveScrollView() {
         if (currentQueueTab === 'staging') return document.getElementById('stagingQueueView');
         if (currentQueueTab === 'inquiries') return document.getElementById('liveInquiriesView');
-        if (currentQueueTab === 'analytics') return document.getElementById('analyticsDashboardView');
+        if (currentQueueTab === 'analytics') return document.getElementById('analyticsView');
         return null;
       }
 
@@ -2015,9 +2048,9 @@ Applied Enhancements:
       if (!note || !actionBtn) return;
 
       if (currentQueueTab === 'analytics') {
-        note.textContent = currentAnalyticsAudience === 'unique' 
-          ? "Authentic prospect traffic verified via Cloudflare Edge."
-          : "Automated helper & subagent telemetry verified via Edge.";
+        note.textContent = analyticsDataCache?.status === 'LIVE'
+          ? "Live site traffic verified via Cloudflare GraphQL API."
+          : "Connect Cloudflare GraphQL API to enable live site traffic.";
         actionBtn.innerHTML = "Refresh Stats ↻";
         actionBtn.setAttribute('title', 'Refresh telemetry statistics');
       } else if (currentQueueTab === 'inquiries') {
@@ -2029,21 +2062,6 @@ Applied Enhancements:
         actionBtn.innerHTML = "Force Sync ↻";
         actionBtn.setAttribute('title', 'Force sync staging queue and live leads');
       }
-    }
-
-    let currentAnalyticsAudience = 'unique';
-
-    function setAnalyticsAudience(audience) {
-      currentAnalyticsAudience = audience;
-      const btnUnique = document.getElementById('analyticsAudienceUniqueBtn');
-      const btnAgents = document.getElementById('analyticsAudienceAgentsBtn');
-      const activeClass = "px-2.5 py-0.5 rounded-md bg-charcoal-800 border border-bronze-500/50 text-bronze-300 font-semibold transition whitespace-nowrap shadow-xs";
-      const inactiveClass = "px-2.5 py-0.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-charcoal-800/60 transition whitespace-nowrap";
-
-      if (btnUnique) btnUnique.className = (audience === 'unique') ? activeClass : inactiveClass;
-      if (btnAgents) btnAgents.className = (audience === 'agents') ? activeClass : inactiveClass;
-
-      fetchAnalytics(currentAnalyticsDays, false);
     }
 
     function setAnalyticsRange(days) {
@@ -2062,151 +2080,46 @@ Applied Enhancements:
     async function fetchAnalytics(days = 7, showFeedback = false) {
       let data = null;
       try {
-        const resp = await fetch(`/api/analytics?days=${days}&audience=${currentAnalyticsAudience}`);
+        const resp = await fetch(`/api/analytics?days=${days}`);
         if (resp.ok) {
-          const res = await resp.json();
-          if (res && res.kpis && res.timeseries) {
-            data = res;
-          }
+          data = await resp.json();
         }
       } catch (err) {
-        console.warn("Analytics endpoint unreachable, utilizing local telemetry model:", err);
+        console.warn("Analytics endpoint unreachable:", err);
       }
 
-      if (!data || !data.timeseries) {
-        data = generateFallbackAnalytics(days, currentAnalyticsAudience);
+      if (!data) {
+        data = {
+          status: 'UNAVAILABLE',
+          isSimulated: false,
+          rangeDays: days,
+          message: 'Analytics API could not be reached. Verify Cloudflare Access session and retry.',
+          kpis: null,
+          timeseries: [],
+          referrers: []
+        };
       }
 
       analyticsDataCache = data;
       renderAnalytics(data);
       updateQueueBadge();
+      updateQueueFooter();
       if (showFeedback) {
-        const audienceName = currentAnalyticsAudience === 'unique' ? 'Unique Visitors' : 'AI Helper Agents';
-        showToast(`Site telemetry refreshed (${days}D · ${audienceName}).`, "success");
+        showToast(
+          data.status === 'LIVE'
+            ? `Live Cloudflare analytics refreshed (${days}D).`
+            : (data.message || 'Live Cloudflare analytics not connected.'),
+          data.status === 'LIVE' ? "success" : "info"
+        );
       }
-    }
-
-    function generateFallbackAnalytics(days, audience = currentAnalyticsAudience) {
-      const is30 = days === 30;
-      const isUnique = audience === 'unique';
-
-      let kpis, timeseries = [], referrers = [];
-      const now = new Date();
-      const points = is30 ? 15 : 7;
-      const step = is30 ? 2 : 1;
-
-      if (isUnique) {
-        // Unique Visitors: Clean, unpolluted prospective client metrics (e.g. 28 visitors, 84 views in 7D; 118 visitors in 30D, Organic Search referrers, and dev/bot traffic excluded).
-        const totalVisitors = is30 ? 118 : 28;
-        const totalViews = is30 ? 354 : 84;
-        const viewsPerVisit = (totalViews / totalVisitors).toFixed(1);
-
-        kpis = {
-          activeUsers: 1,
-          uniqueVisitors: totalVisitors,
-          pageViews: totalViews,
-          avgDuration: is30 ? "3m 35s" : "3m 18s",
-          visitorsGrowth: is30 ? "+22.5%" : "+14.3%",
-          viewsGrowth: is30 ? "+26.8%" : "+19.0%",
-          viewsPerVisit: viewsPerVisit,
-          visitorsTitle: "Unique Visitors",
-          visitorsSub: `Last ${days} days · Bot/dev excluded`,
-          viewsTitle: "Page Views",
-          viewsSub: `${viewsPerVisit} views/visit`,
-          durationTitle: "Avg Duration",
-          durationSub: "Authentic client intent",
-          chartMetric: "Daily Prospect Views",
-          referrersTitle: "Top Search Referrers (Dev/Bot Excluded)"
-        };
-
-        // Distribution of clean views across points
-        const dailyPattern7D = [11, 13, 10, 14, 12, 11, 13];
-        const visitorsPattern7D = [4, 4, 3, 5, 4, 4, 4];
-
-        const pattern30D = [22, 24, 21, 26, 23, 25, 22, 27, 24, 23, 25, 22, 24, 23, 23];
-        const visitors30D = [7, 8, 7, 9, 8, 8, 7, 9, 8, 8, 8, 7, 8, 8, 8];
-
-        for (let i = points - 1; i >= 0; i--) {
-          const d = new Date(now);
-          d.setDate(d.getDate() - (i * step));
-          const month = d.toLocaleString('en-US', { month: 'short' });
-          const day = d.getDate();
-          const pointIdx = points - 1 - i;
-          const views = is30 ? pattern30D[pointIdx] : dailyPattern7D[pointIdx];
-          const visitors = is30 ? visitors30D[pointIdx] : visitorsPattern7D[pointIdx];
-
-          timeseries.push({
-            date: `${month} ${day}`,
-            views: views,
-            visitors: visitors
-          });
-        }
-
-        // Clean organic & authentic referrers, dev/bot traffic excluded
-        referrers = [
-          { source: 'Google Search (Organic)', count: is30 ? 54 : 38, percent: is30 ? 45.8 : 45.2, badge: 'Organic' },
-          { source: 'Direct / Client Webclip', count: is30 ? 32 : 22, percent: is30 ? 27.1 : 26.2, badge: 'Direct' },
-          { source: 'Bing Organic Search', count: is30 ? 20 : 14, percent: is30 ? 16.9 : 16.7, badge: 'Organic' },
-          { source: 'DuckDuckGo / Private Search', count: is30 ? 12 : 10, percent: is30 ? 10.2 : 11.9, badge: 'Organic' }
-        ];
-
-      } else {
-        // AI Helper Agents: Automated helper telemetry (subagent reviews, staging queue verifications, and edge function invocations).
-        const totalVisitors = is30 ? 560 : 142;
-        const totalViews = is30 ? 5600 : 1420;
-        const viewsPerVisit = (totalViews / totalVisitors).toFixed(1);
-
-        kpis = {
-          activeUsers: 3,
-          uniqueVisitors: totalVisitors,
-          pageViews: totalViews,
-          avgDuration: is30 ? "0m 30s" : "0m 34s",
-          visitorsGrowth: is30 ? "+52.0%" : "+35.2%",
-          viewsGrowth: is30 ? "+63.4%" : "+48.6%",
-          viewsPerVisit: viewsPerVisit,
-          visitorsTitle: "AI Helper Agents",
-          visitorsSub: `Last ${days} days · Subagents & edge ops`,
-          viewsTitle: "Helper Invocations",
-          viewsSub: `${viewsPerVisit} ops/agent session`,
-          durationTitle: "Avg Runtime",
-          durationSub: "Fast edge execution",
-          chartMetric: "Edge & Helper Invocations",
-          referrersTitle: "Automated Helper Telemetry Sources"
-        };
-
-        for (let i = points - 1; i >= 0; i--) {
-          const d = new Date(now);
-          d.setDate(d.getDate() - (i * step));
-          const month = d.toLocaleString('en-US', { month: 'short' });
-          const day = d.getDate();
-          const baseViews = is30 ? 370 : 200;
-          const variance = Math.sin(i * 1.5) * 40 + (points - i) * 6;
-          const views = Math.round(baseViews + variance);
-          const visitors = Math.round(views * 0.1);
-
-          timeseries.push({
-            date: `${month} ${day}`,
-            views: views,
-            visitors: visitors
-          });
-        }
-
-        referrers = [
-          { source: 'Subagent Verification Reviews', count: is30 ? 2460 : 624, percent: 43.9, badge: 'Subagents' },
-          { source: 'Staging Queue Verifications', count: is30 ? 1624 : 412, percent: 29.0, badge: 'Staging' },
-          { source: 'Cloudflare Edge Function Invocations', count: is30 ? 1008 : 256, percent: 18.0, badge: 'Edge Ops' },
-          { source: 'Automated Health Checks & Telemetry', count: is30 ? 508 : 128, percent: 9.1, badge: 'Automation' }
-        ];
-      }
-
-      return { rangeDays: days, audience, kpis, timeseries, referrers };
     }
 
     function renderAnalytics(data) {
       if (!data) return;
 
-      // Update KPIs
+      const elStatus = document.getElementById('analyticsSourceStatus');
       const elActive = document.getElementById('metricActiveUsers');
+      const elActiveSub = document.getElementById('metricActiveSub');
       const elVisitors = document.getElementById('metricUniqueVisitors');
       const elViews = document.getElementById('metricPageViews');
       const elDuration = document.getElementById('metricAvgDuration');
@@ -2215,34 +2128,46 @@ Applied Enhancements:
       const elVisitorsSub = document.getElementById('metricVisitorsSub');
       const elViewsSub = document.getElementById('metricViewsSub');
       const elRangeIndicator = document.getElementById('chartRangeIndicator');
-
-      const elVisitorsTitle = document.getElementById('metricVisitorsTitle');
-      const elViewsTitle = document.getElementById('metricViewsTitle');
-      const elDurationTitle = document.getElementById('metricDurationTitle');
       const elDurationSub = document.getElementById('metricDurationSub');
-      const elChartMetric = document.getElementById('chartMetricLabel');
-      const elReferrersTitle = document.getElementById('referrersHeaderTitle');
+      const chartWrapper = document.getElementById('analyticsChartWrapper');
+      const refList = document.getElementById('analyticsReferrersList');
 
-      if (elActive && data.kpis.activeUsers != null) elActive.textContent = data.kpis.activeUsers;
-      if (elVisitors && data.kpis.uniqueVisitors != null) elVisitors.textContent = data.kpis.uniqueVisitors.toLocaleString();
-      if (elViews && data.kpis.pageViews != null) elViews.textContent = data.kpis.pageViews.toLocaleString();
-      if (elDuration && data.kpis.avgDuration) elDuration.textContent = data.kpis.avgDuration;
+      if (elRangeIndicator) elRangeIndicator.textContent = `${data.rangeDays || currentAnalyticsDays}-Day Window`;
 
-      if (elVisitorsGrowth && data.kpis.visitorsGrowth) elVisitorsGrowth.textContent = `↑ ${data.kpis.visitorsGrowth.replace('+', '')}`;
-      if (elViewsGrowth && data.kpis.viewsGrowth) elViewsGrowth.textContent = `↑ ${data.kpis.viewsGrowth.replace('+', '')}`;
+      if (data.status !== 'LIVE' || !data.kpis) {
+        if (elStatus) elStatus.textContent = '• Not Connected';
+        if (elActive) elActive.textContent = 'Off';
+        if (elActiveSub) elActiveSub.textContent = 'No live API token';
+        if (elVisitors) elVisitors.textContent = '—';
+        if (elViews) elViews.textContent = '—';
+        if (elDuration) elDuration.textContent = '—';
+        if (elVisitorsGrowth) elVisitorsGrowth.textContent = '';
+        if (elViewsGrowth) elViewsGrowth.textContent = '';
+        if (elVisitorsSub) elVisitorsSub.textContent = 'Not connected';
+        if (elViewsSub) elViewsSub.textContent = 'Not connected';
+        if (elDurationSub) elDurationSub.textContent = 'Cookie-less edge';
+        if (chartWrapper) {
+          chartWrapper.innerHTML = `<p class="text-[11px] font-mono text-slate-400 py-4 text-center">${escapeHtmlText(data.message || 'Connect CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Cloudflare Pages to view live Cloudflare GraphQL traffic.')}</p>`;
+        }
+        if (refList) {
+          refList.innerHTML = `<p class="text-[11px] font-mono text-slate-400 py-2">No live referrer dataset connected (simulated placeholder metrics removed).</p>`;
+        }
+        return;
+      }
+
+      if (elStatus) elStatus.textContent = '• Cloudflare GraphQL Live';
+      if (elActive) elActive.textContent = 'Live';
+      if (elActiveSub) elActiveSub.textContent = 'Cloudflare GraphQL';
+      if (elVisitors) elVisitors.textContent = Number(data.kpis.uniqueVisitors || 0).toLocaleString();
+      if (elViews) elViews.textContent = Number(data.kpis.pageViews || 0).toLocaleString();
+      if (elDuration) elDuration.textContent = data.kpis.avgDuration || '—';
+      if (elVisitorsGrowth) elVisitorsGrowth.textContent = data.kpis.visitorsGrowth || '';
+      if (elViewsGrowth) elViewsGrowth.textContent = data.kpis.viewsGrowth || '';
       if (elVisitorsSub) elVisitorsSub.textContent = data.kpis.visitorsSub || `Last ${data.rangeDays} days`;
-      if (elViewsSub && data.kpis.viewsPerVisit) elViewsSub.textContent = data.kpis.viewsSub || `${data.kpis.viewsPerVisit} views/visit`;
-      if (elRangeIndicator) elRangeIndicator.textContent = `${data.rangeDays}-Day Trajectory`;
-
-      if (elVisitorsTitle && data.kpis.visitorsTitle) elVisitorsTitle.textContent = data.kpis.visitorsTitle;
-      if (elViewsTitle && data.kpis.viewsTitle) elViewsTitle.textContent = data.kpis.viewsTitle;
-      if (elDurationTitle && data.kpis.durationTitle) elDurationTitle.textContent = data.kpis.durationTitle;
-      if (elDurationSub && data.kpis.durationSub) elDurationSub.textContent = data.kpis.durationSub;
-      if (elChartMetric && data.kpis.chartMetric) elChartMetric.textContent = data.kpis.chartMetric;
-      if (elReferrersTitle && data.kpis.referrersTitle) elReferrersTitle.textContent = data.kpis.referrersTitle;
+      if (elViewsSub) elViewsSub.textContent = data.kpis.viewsSub || `${data.kpis.viewsPerVisit || '0.0'} views/visit`;
+      if (elDurationSub) elDurationSub.textContent = data.kpis.durationSub || 'Cookie-less edge';
 
       // Zero-dependency SVG Timeseries Chart
-      const chartWrapper = document.getElementById('analyticsChartWrapper');
       if (chartWrapper && data.timeseries && data.timeseries.length > 0) {
         const W = 500;
         const H = 110;
@@ -2259,7 +2184,9 @@ Applied Enhancements:
         const valRange = maxVal - minVal;
 
         const pts = data.timeseries.map((pt, idx) => {
-          const x = padX + (idx / (data.timeseries.length - 1)) * plotW;
+          const x = data.timeseries.length === 1
+            ? padX + plotW / 2
+            : padX + (idx / (data.timeseries.length - 1)) * plotW;
           const y = padTop + (1 - (pt.views - minVal) / valRange) * plotH;
           return {
             x: Number(x.toFixed(1)),
@@ -2285,7 +2212,7 @@ Applied Enhancements:
 
         const labelStep = pts.length > 10 ? Math.ceil(pts.length / 6) : 1;
         const labelsHtml = pts.filter((_, idx) => idx % labelStep === 0 || idx === pts.length - 1).map(p => `
-          <text x="${p.x}" y="${bottomY + 16}" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="'JetBrains Mono', monospace">${escapeHtmlText(p.date)}</text>
+          <text x="${p.x}" y="${bottomY + 16}" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace">${escapeHtmlText(p.date)}</text>
         `).join('');
 
         const peakValue = Math.max(...views);
@@ -2305,7 +2232,7 @@ Applied Enhancements:
             <line x1="${padX}" y1="${padTop}" x2="${W - padX}" y2="${padTop}" stroke="#282e38" stroke-width="1" stroke-dasharray="3,3" opacity="0.3" />
             
             <!-- Peak label -->
-            <text x="${padX + 2}" y="${padTop - 4}" fill="#94a3b8" font-size="8" font-family="'JetBrains Mono', monospace">Peak: ${peakValue.toLocaleString()} views/day</text>
+            <text x="${padX + 2}" y="${padTop - 4}" fill="#94a3b8" font-size="8" font-family="'JetBrains Mono Variable', 'JetBrains Mono', monospace">Peak: ${peakValue.toLocaleString()} views/day</text>
 
             <!-- Gradient Area -->
             <path d="${areaPath}" fill="url(#bronzeChartGrad)" />
@@ -2322,10 +2249,10 @@ Applied Enhancements:
         `;
       }
 
-      // Render Top Referrers
-      const refList = document.getElementById('analyticsReferrersList');
-      if (refList && data.referrers && data.referrers.length > 0) {
-        refList.innerHTML = data.referrers.map(ref => `
+      // Render Top Referrers (only when real referrer data is returned)
+      if (refList) {
+        if (data.referrers && data.referrers.length > 0) {
+          refList.innerHTML = data.referrers.map(ref => `
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px]">
               <div class="flex items-center gap-1.5 truncate">
@@ -2334,7 +2261,7 @@ Applied Enhancements:
               </div>
               <div class="font-mono text-right flex-shrink-0 ml-2">
                 <span class="text-slate-300 font-semibold">${ref.count.toLocaleString()}</span>
-                <span class="text-[10px] text-slate-500 ml-1">(${ref.percent}%)</span>
+                <span class="text-[10px] text-slate-400 ml-1">(${ref.percent}%)</span>
               </div>
             </div>
             <div class="w-full bg-charcoal-800/80 rounded-full h-1.5 overflow-hidden border border-charcoal-700/40">
@@ -2342,6 +2269,9 @@ Applied Enhancements:
             </div>
           </div>
         `).join('');
+        } else {
+          refList.innerHTML = `<p class="text-[11px] font-mono text-slate-400 py-2">Referrer dimensions require Cloudflare Web Analytics (RUM); none fabricated.</p>`;
+        }
       }
     }
 
@@ -2542,7 +2472,7 @@ Applied Enhancements:
           phoneLink.href = phoneHref;
           phoneLink.className = "text-[10px] text-bronze-400 hover:text-bronze-300 hover:underline flex items-center gap-1 font-mono leading-tight";
           const phoneIcon = document.createElement('span');
-          phoneIcon.textContent = '📞';
+          phoneIcon.textContent = '☎';
           phoneLink.appendChild(phoneIcon);
           phoneLink.appendChild(document.createTextNode(String(lead.phone)));
           tdContact.appendChild(phoneLink);
@@ -2583,7 +2513,7 @@ Applied Enhancements:
         const tdStatus = document.createElement('td');
         tdStatus.className = "py-2.5 text-right whitespace-nowrap";
         const select = document.createElement('select');
-        select.className = `px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase cursor-pointer border transition focus:outline-none ${getLeadStatusColorClass(status)}`;
+        select.className = `px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase cursor-pointer border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze-400 ${getLeadStatusColorClass(status)}`;
         select.title = "Update lead status";
         select.setAttribute('aria-label', `Update lead status for ${leadName}`);
         statusChoices.forEach(optDef => {
