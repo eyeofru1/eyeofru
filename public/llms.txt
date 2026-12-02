@@ -14,6 +14,6 @@ Eye Of Ru Enterprises, LLC is a private software engineering lab and digital ven
 
 ## Contact & Inquiries
 - **Executive Inquiries**: contact@eyeofruenterprisesllc.com
-- **Web**: https://eyeofruenterprisesllc.com
+- **Web**: https://www.eyeofruenterprisesllc.com
 - **Corporate Jurisdiction**: State of Florida, USA
 - **Contact Protocol**: Standard RFC mailto: transmission and Turnstile-verified executive briefing web form. Client consultations are conducted by executive appointment only.

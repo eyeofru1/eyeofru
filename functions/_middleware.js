@@ -159,13 +159,38 @@ function buildDeniedResponse(isApi, status, message) {
   );
 }
 
+const CANONICAL_PUBLIC_ORIGIN = 'https://www.eyeofruenterprisesllc.com';
+const PAGES_PROD_HOST = 'eyeofruenterprisesllc.pages.dev';
+const PUBLIC_CUSTOM_HOSTS = new Set([
+  'www.eyeofruenterprisesllc.com',
+  'eyeofruenterprisesllc.com'
+]);
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (!isProtectedPath(url.pathname)) {
+  const method = context.request.method.toUpperCase();
+  const protectedRoute = isProtectedPath(url.pathname);
+  const isApi = url.pathname.startsWith('/api/');
+
+  // 1. Canonical Public Host Redirect: eyeofruenterprisesllc.pages.dev -> https://www.eyeofruenterprisesllc.com (301)
+  if (
+    !protectedRoute &&
+    !isApi &&
+    url.hostname === PAGES_PROD_HOST &&
+    (method === 'GET' || method === 'HEAD')
+  ) {
+    return Response.redirect(`${CANONICAL_PUBLIC_ORIGIN}${url.pathname}${url.search}`, 301);
+  }
+
+  if (!protectedRoute) {
     return context.next();
   }
 
-  const isApi = url.pathname.startsWith('/api/');
+  // 2. Route /concierge navigations on custom domain to Zero Trust Access-gated .pages.dev host
+  if (!isApi && PUBLIC_CUSTOM_HOSTS.has(url.hostname) && (method === 'GET' || method === 'HEAD')) {
+    return Response.redirect(`https://${PAGES_PROD_HOST}${url.pathname}${url.search}`, 302);
+  }
+
   const isLocalhost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
 
   // Explicit opt-in bypass strictly for local development (never active on production hosts)
