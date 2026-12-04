@@ -24,6 +24,25 @@
   }
 }
 
+@layer components {
+  /* Standardized Typography Scale — prevents ad-hoc text-xs/text-sm drift */
+  .type-lead {
+    @apply text-sm sm:text-base md:text-xl leading-relaxed font-light;
+  }
+
+  .type-body {
+    @apply text-sm sm:text-base leading-relaxed font-light;
+  }
+
+  .type-eyebrow {
+    @apply text-xs font-mono tracking-widest uppercase block mb-2;
+  }
+
+  .type-section-title {
+    @apply font-serif text-2xl sm:text-4xl font-bold;
+  }
+}
+
 @layer utilities {
   .bg-mesh-glow {
     background-image: 

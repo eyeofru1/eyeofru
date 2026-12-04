@@ -12,6 +12,12 @@ Eye Of Ru Enterprises, LLC is a digital company based in Central Florida, USA. W
 - **Website Photo & Visual Planner** (In Development): Reviews existing website imagery and creates an organized photo and visual upgrade plan.
 - **Marketplace Seller Assistant** (Private Testing): A mobile helper that makes pricing items, tracking inventory, and posting online listings faster.
 
+## Common Questions
+- **Why isn't my business showing up on local maps?** Local map visibility often drops because of incomplete business details, uneven coverage across nearby neighborhoods, low profile activity, or mobile friction. MapGap Pro scans local map coverage in seconds to show what is helping or hurting visibility—and where nearby customers are missing you.
+- **Why is my business website so slow on mobile, and do I need a rebuild?** Most slow business websites are weighed down by bloated templates, oversized images, and stacked add-ons. A Website Health Checkup quickly shows whether targeted fixes will solve it or if switching to a lightweight custom build is the better long-term move.
+- **How can a small business start using AI without hiring a tech team?** Start small by targeting one or two repetitive bottlenecks, like organizing inquiries, planning site updates, or routine admin work. We build practical AI workflows around how you already operate, either managed for you or set up step by step alongside your team.
+- **What should I focus on when upgrading an outdated business website?** Focus on three essentials: lightweight mobile speed, clear everyday messaging visitors understand immediately, and clean structure that search engines can read easily. Every project starts with a straightforward review and a clear written plan before any work begins.
+
 ## Contact
 - **Email**: contact@eyeofruenterprisesllc.com
 - **Website**: https://www.eyeofruenterprisesllc.com
