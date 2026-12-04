@@ -1,19 +1,19 @@
 # Eye Of Ru Enterprises
 
-> Sovereign high-velocity web engineering, digital venture studio, and automated performance diagnostic lab.
+> Websites, local search tools, and practical AI built for clarity and speed.
 
 ## About
-Eye Of Ru Enterprises, LLC is a private software engineering lab and digital venture studio based in Florida, USA. We build and deploy sovereign, sub-second web applications, client diagnostic pipelines, and automated business workflows on Cloudflare Pages edge infrastructure.
+Eye Of Ru Enterprises, LLC is a digital company based in Central Florida, USA. We build fast business websites, local map visibility tools, and practical AI workflows—built for you or alongside your team—to help established and growing businesses look sharp online and win more local customers without the tech headaches.
 
-## Core Capabilities & Services
-- **Sovereign High-Velocity Web Engineering**: Ultra-fast, dual-theme (Dark/Light) edge static web applications with sub-second Largest Contentful Paint (LCP < 1.0s), zero FOUC, and zero recurring platform rent.
-- **Aura Diagnostic Engine (ADE)**: Empirical 5-pillar site performance audits analyzing Core Web Vitals, asset bloat, third-party script drag, touch ergonomics, structured schema, and AI agent discoverability.
-- **Automated Lead Pipelines**: Zero-friction lead capture routing directly to private client Google Drive repositories and Google Sheets with instant email alerts.
-- **Generative Engine Optimization (GEO & AEO)**: Full Schema.org `@graph` entity mapping for Google Knowledge Graph, Local Pack, and AI answer engine citation (SearchGPT, Perplexity, Gemini, Claude).
-- **Client AI Concierge**: Embedded client staging drawer enabling conversational site updates with live diff previews.
+## Products & Solutions
+- **MapGap Pro** (Live, https://mapgappro.com/): A quick local map checkup that scans local map coverage in seconds and shows where your business stands out and where nearby customers miss you.
+- **Fast Business Websites** (Available): Clean, fast-loading websites built from scratch for phones and desktops—without clunky templates or constant upkeep.
+- **Website Health Checkups** (Available): A plain-English review of an existing site that pinpoints slow pages, mobile friction, and visibility gaps with a clear, jargon-free list of what to fix first.
+- **Website Photo & Visual Planner** (In Development): Reviews existing website imagery and creates an organized photo and visual upgrade plan.
+- **Marketplace Seller Assistant** (Private Testing): A mobile helper that makes pricing items, tracking inventory, and posting online listings faster.
 
-## Contact & Inquiries
-- **Executive Inquiries**: contact@eyeofruenterprisesllc.com
-- **Web**: https://www.eyeofruenterprisesllc.com
-- **Corporate Jurisdiction**: State of Florida, USA
-- **Contact Protocol**: Standard RFC mailto: transmission and Turnstile-verified executive briefing web form. Client consultations are conducted by executive appointment only.
+## Contact
+- **Email**: contact@eyeofruenterprisesllc.com
+- **Website**: https://www.eyeofruenterprisesllc.com
+- **Location**: Central Florida, USA (State of Florida LLC)
+- **Inquiries**: Reach out via email or the "Start a Conversation" form on the homepage.

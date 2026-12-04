@@ -54,7 +54,7 @@ export async function onRequestPost(context) {
     const email = String(body.email || '').trim();
     const entity = String(body.entity || '').trim();
     const phone = String(body.phone || '').trim();
-    const scope = String(body.scope || 'Comprehensive Modernization Review').trim();
+    const scope = String(body.scope || 'Website Review & Recommendations').trim();
     const message = String(body.message || '').trim();
     const turnstileToken = String(body.turnstileToken || body['cf-turnstile-response'] || '').trim();
 
@@ -72,7 +72,7 @@ export async function onRequestPost(context) {
 
     if (!turnstileToken) {
       return jsonReply(
-        { status: 'ERROR', message: 'Please complete the Cloudflare verification check before submitting.' },
+        { status: 'ERROR', message: 'Please complete the human verification check before submitting.' },
         400
       );
     }
@@ -108,7 +108,7 @@ export async function onRequestPost(context) {
     }
 
     // 2. Forward Verified Lead to Hardened Google Apps Script Webhook
-    const subject = `${entity} — ${scope || 'Modernization Review Request'}`;
+    const subject = `${entity} — ${scope || 'Inquiry Request'}`;
     const gasPayload = {
       apiSecret: gasWebhookSecret,
       action: 'SUBMIT_LEAD',
