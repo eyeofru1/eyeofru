@@ -28,9 +28,9 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['Syne Variable', 'Syne', 'Cinzel', 'Playfair Display', 'serif'],
-        sans: ['Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'monospace']
+        serif: ['Syne Variable', 'Syne Fallback', 'Syne', 'sans-serif'],
+        sans: ['Plus Jakarta Sans Variable', 'Plus Jakarta Sans Fallback', 'Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace']
       },
       boxShadow: {
         'bronze-glow': '0 0 25px -5px rgba(200, 155, 78, 0.25)',
